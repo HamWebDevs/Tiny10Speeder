@@ -10,6 +10,8 @@ This is an experimental personal project. It is not currently positioned as a pu
 
 ### Processor and power tuning
 - Creates a separate Tiny10Speeder power plan rather than overwriting the user's original plan.
+- Detects processor model, logical processor count, installed RAM, system-drive type and AC/battery state.
+- Smart Tune selects an efficiency, balanced or responsiveness profile using hardware and power context.
 - Balanced profile configures processor minimum/maximum state, energy performance preference (EPP), efficient boost preference and core-parking policy where supported.
 - Efficiency profile favours lower energy preference, relaxed parking and configurable CPU ceilings.
 - Maximum responsiveness profile requests aggressive boost, minimum EPP and unparked cores where supported.
