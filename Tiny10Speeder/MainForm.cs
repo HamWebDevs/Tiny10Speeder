@@ -90,6 +90,8 @@ internal sealed class MainForm : Form
 
         processGrid.Dock = DockStyle.Fill;
         processGrid.ReadOnly = true;
+        processGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        processGrid.MultiSelect = false;
         processGrid.AllowUserToAddRows = false;
         processGrid.AllowUserToDeleteRows = false;
         processGrid.RowHeadersVisible = false;
