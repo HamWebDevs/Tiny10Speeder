@@ -12,6 +12,7 @@ internal sealed class MainForm : Form
     private readonly AdaptiveOptimizationEngine adaptiveGovernor = new();
     private readonly System.Windows.Forms.Timer adaptiveTimer = new() { Interval = 30000 };
     private bool adaptiveEnabled;
+    private Button? adaptiveButton;
     private readonly DataGridView processGrid = new();
     private readonly PerformanceCounter? totalCpu;
     private readonly System.Windows.Forms.Timer refreshTimer = new() { Interval = 4000 };
@@ -145,8 +146,9 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Restore process power mode", Color.FromArgb(65, 75, 90),
             () => SetSelectedProcessPowerMode(false)));
 
-        actions.Controls.Add(MakeButton("Enable adaptive governor", Color.FromArgb(30, 125, 95),
-            ToggleAdaptiveGovernor));
+        adaptiveButton = MakeButton("Enable adaptive governor", Color.FromArgb(30, 125, 95),
+            ToggleAdaptiveGovernor);
+        actions.Controls.Add(adaptiveButton);
 
         actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 125, 95),
             () => SetStatus(optimizer.ApplySmartProfile())));
@@ -291,6 +293,8 @@ internal sealed class MainForm : Form
     private void ToggleAdaptiveGovernor()
     {
         adaptiveEnabled = !adaptiveEnabled;
+        if (adaptiveButton is not null)
+            adaptiveButton.Text = adaptiveEnabled ? "Disable adaptive governor" : "Enable adaptive governor";
         if (adaptiveEnabled)
         {
             adaptiveGovernor.Reset();
