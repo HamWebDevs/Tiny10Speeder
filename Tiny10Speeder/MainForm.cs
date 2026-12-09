@@ -121,14 +121,14 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Refresh CPU now", Color.FromArgb(55, 85, 115),
             async () => await RefreshCpuAsync()));
 
-        actions.Controls.Add(MakeButton("Export deep diagnostics", Color.FromArgb(75, 90, 125),
-            async () => await ExportDiagnosticsAsync()));
-
         actions.Controls.Add(MakeButton("Balanced CPU profile", Color.FromArgb(30, 115, 75),
             () => SetStatus(optimizer.ApplyCpuProfile(false))));
 
-        actions.Controls.Add(MakeButton("Cooler profile", Color.FromArgb(90, 95, 65),
+        actions.Controls.Add(MakeButton("Cooler / efficiency profile", Color.FromArgb(90, 95, 65),
             () => SetStatus(optimizer.ApplyCpuProfile(true))));
+
+        actions.Controls.Add(MakeButton("Maximum responsiveness", Color.FromArgb(125, 85, 45),
+            () => SetStatus(optimizer.ApplyResponsiveCpuProfile())));
 
         actions.Controls.Add(MakeButton("Reduce Windows visual effects", Color.FromArgb(55, 85, 115),
             () => SetStatus(optimizer.ApplyVisualOptimisations())));
@@ -252,27 +252,6 @@ internal sealed class MainForm : Form
         finally
         {
             refreshing = false;
-        }
-    }
-
-    private async Task ExportDiagnosticsAsync()
-    {
-        SetStatus("Collecting kernel, CPU, memory, storage and driver diagnostics...");
-        string report = await Task.Run(() => new Diagnostics().CreateReport());
-        using var dialog = new SaveFileDialog
-        {
-            Title = "Export Tiny10Speeder diagnostics",
-            Filter = "Text report (*.txt)|*.txt",
-            FileName = $"Tiny10Speeder-Diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.txt"
-        };
-        if (dialog.ShowDialog(this) == DialogResult.OK)
-        {
-            await File.WriteAllTextAsync(dialog.FileName, report);
-            SetStatus("Diagnostic report exported: " + dialog.FileName);
-        }
-        else
-        {
-            SetStatus("Diagnostic collection finished. Export cancelled.");
         }
     }
 
