@@ -121,6 +121,9 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Refresh CPU now", Color.FromArgb(55, 85, 115),
             async () => await RefreshCpuAsync()));
 
+        actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 125, 95),
+            () => SetStatus(optimizer.ApplySmartProfile())));
+
         actions.Controls.Add(MakeButton("Balanced CPU profile", Color.FromArgb(30, 115, 75),
             () => SetStatus(optimizer.ApplyCpuProfile(false))));
 
