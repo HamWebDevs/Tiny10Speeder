@@ -1,42 +1,35 @@
 # Tiny10Speeder
 
-**A Windows performance investigation and reversible optimisation toolkit.**
+**A deep Windows optimisation engine for older and modern PCs.**
 
-Tiny10Speeder is designed for Windows 10 x64 systems, including older and resource-constrained PCs. Its first hardware test target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10).
+Tiny10Speeder is built to go beyond one-click debloat scripts and generic tweak collections. It focuses on processor power policy, Windows configuration, hardware-aware tuning and reversible changes. The first real-world target is an older Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10), but the architecture is intended to grow across Windows 10 x64 hardware.
 
-## v0.2 features
+This is an experimental personal project. It is not currently positioned as a public release. The code may be useful to other developers and Windows tinkerers, and can be built upon if it is eventually open-sourced.
 
-### Live monitoring
-- Samples total CPU utilisation using Windows performance counters.
-- Samples per-process CPU time over an interval and ranks active processes.
-- Displays logical processor count and current process activity.
+## Current capabilities
 
-### Deep diagnostics (read-only)
-- Captures privileged/kernel CPU time, interrupt time, interrupts/sec and DPC rate where Windows exposes those counters.
-- Captures processor queue length, available memory and physical-disk activity/queue counters where available.
-- Samples top CPU-consuming processes.
-- Exports active power plan, verbose driver inventory and active kernel-driver service inventory.
-- Exports a timestamped plain-text diagnostic report for bug reports, developer investigation and before/after testing.
-- Missing counters are reported as unavailable rather than treated as zero.
+### Processor and power tuning
+- Creates a separate Tiny10Speeder power plan rather than overwriting the user's original plan.
+- Balanced profile configures processor minimum/maximum state, energy performance preference (EPP), efficient boost preference and core-parking policy where supported.
+- Efficiency profile favours lower energy preference, relaxed parking and configurable CPU ceilings.
+- Maximum responsiveness profile requests aggressive boost, minimum EPP and unparked cores where supported.
+- Unsupported processor/firmware settings are skipped rather than treated as universal.
+- Original power plan is retained and can be restored.
 
-### Reversible optimisation
-- Creates a separate power plan and preserves the previously active plan.
-- Offers a balanced profile (5% minimum, 100% maximum) and a cooler profile (5% minimum, 90% AC / 80% battery maximum).
-- Reduces selected Windows visual effects and transparency settings, saving their previous registry values.
-- Cleans files older than seven days from user and Windows temporary folders. Locked files and reparse-point directories are skipped.
-- Restores the saved original power plan and visual settings.
+### Windows configuration
+- Reduces selected Windows visual effects and transparency settings with backups.
+- Cleans old temporary files while skipping locked files and reparse points.
+- Restores saved visual settings and the original power plan.
 
-### Convenience
-- Opens Windows Startup Apps, Task Manager and Opera GX system settings.
-- Self-contained x64 publish. The portable ZIP includes the EXE and any required publish files; .NET does not need to be installed separately.
+### Live activity view
+- Displays total CPU activity and sampled per-process CPU consumption.
+- Opens Task Manager and Windows Startup Apps for deeper manual control.
 
-## Build locally
+## Build
 
 Requirements:
 - Windows 10 x64
 - .NET 8 SDK
-
-From the repository root:
 
 ```powershell
 dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
@@ -44,41 +37,34 @@ dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release
 dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-The published executable is in:
+The self-contained executable is in:
 
 `Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish\`
 
-## Download
+GitHub Actions builds a portable ZIP on pushes and manual workflow runs. Download it from the latest successful run's Artifacts section.
 
-Every push to `main` and manual workflow run builds a portable ZIP in GitHub Actions. Open the repository's **Actions** tab, select the latest successful **Build Tiny10Speeder** run, then download the `Tiny10Speeder-win-x64` artifact. Extract it and run `Tiny10Speeder.exe` as administrator.
+## Design principles
 
-## Safety and interpretation
+1. Tune the actual Windows subsystem rather than applying cosmetic tweak lists.
+2. Preserve original settings and provide a restore path.
+3. Detect unsupported settings and hardware capabilities.
+4. Never disable security protections or blindly disable services.
+5. Do not promise a speed increase without repeatable measurements.
+6. Prefer documented Windows interfaces. Experimental low-level features must be isolated and opt-in.
+7. Keep the app useful offline and avoid requiring a cloud AI service for core functionality.
 
-- Deep diagnostics are read-only. They do not disable drivers, services or security features.
-- No kernel files, boot settings, driver binaries or CPU microcode are modified.
-- Windows Defender and security protections are not disabled.
-- No services are bulk-disabled.
-- The original active power plan and selected registry values are saved before modifications.
-- High privileged CPU time, interrupts or DPC activity are clues, not proof of a faulty driver. A proper follow-up investigation should use Windows Performance Recorder (WPR) and Windows Performance Analyzer (WPA) ETW traces.
-- Process CPU percentages are sampled estimates, not a replacement for WPR/WPA.
-- The cooler profile intentionally limits peak CPU performance and may reduce speed under load.
-- Stripped Windows builds may lack some performance counters or tools. The report identifies unavailable counters.
+## Planned deep-engine work
 
-## Roadmap
+- Hardware capability discovery and adaptive profiles.
+- Startup item control with safe disable/restore.
+- Service dependency and trigger-start awareness.
+- Memory pressure and standby-cache policy controls, only where evidence supports a benefit.
+- Storage optimisation based on SSD/HDD detection and Windows maintenance APIs.
+- Windows scheduler and foreground responsiveness tuning.
+- Thermal and throttling-aware profile adaptation where reliable sensor data is available.
+- A controlled experiment engine: change one variable, run a repeatable workload, compare results, roll back regressions.
+- Optional local AI assistant for explaining settings and generating proposed tuning plans, with explicit approval before changes.
 
-- WPR/ETW trace capture and trace-session management with explicit user consent.
-- DPC/ISR attribution and driver-level latency investigation using supported Windows tracing tools.
-- Startup impact history and reversible startup-item management.
-- Thermal, frequency and throttling telemetry where hardware/firmware exposes reliable sensors.
-- Before/after benchmark runs, CSV/JSON export and repeatable test profiles.
-- Service recommendations based on dependencies and role, with explicit per-change backups and restore.
-- Automated regression checks and hardware compatibility reports for contributors.
+## Safety
 
-## Development principles
-
-1. Diagnose before changing.
-2. Prefer documented Windows APIs and supported tracing interfaces.
-3. Make every system change explainable, logged and reversible.
-4. Never promise a speed increase without a measurement.
-5. Treat unsupported counters and unavailable sensors as unknown, not zero.
-6. Keep security protections enabled.
+Aggressive profiles can increase temperature, fan noise and power consumption. Performance settings vary by CPU, firmware and Windows edition. Unsupported settings are not forced. Tiny10Speeder does not modify kernel binaries, boot files, microcode, security protections or driver binaries.
