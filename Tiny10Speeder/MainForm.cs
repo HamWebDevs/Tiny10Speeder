@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Diagnostics;
-using System.Diagnostics.PerformanceCounter;
 
 namespace Tiny10Speeder;
 
@@ -211,25 +209,27 @@ internal sealed class MainForm : Form
                 catch { }
             }
 
-            var before = new Dictionary<int, (string Name, TimeSpan Cpu)>();
+            var before = new Dictionary<int, TimeSpan>();
             foreach (Process p in Process.GetProcesses())
             {
-                try { before[p.Id] = (p.ProcessName, p.TotalProcessorTime); }
+                try { before[p.Id] = p.TotalProcessorTime; }
                 catch { }
                 finally { p.Dispose(); }
             }
 
-            await Task.Delay(900);
+            const int sampleMilliseconds = 900;
+            await Task.Delay(sampleMilliseconds);
 
             var rows = new List<(string Name, double Cpu, int Pid)>();
             foreach (Process p in Process.GetProcesses())
             {
                 try
                 {
-                    if (before.TryGetValue(p.Id, out var old))
+                    if (before.TryGetValue(p.Id, out TimeSpan oldCpu))
                     {
-                        double cpuSeconds = (p.TotalProcessorTime - old.Cpu).TotalSeconds;
-                        double percent = cpuSeconds / 0.9 / Environment.ProcessorCount * 100.0;
+                        double cpuSeconds = (p.TotalProcessorTime - oldCpu).TotalSeconds;
+                        double percent = cpuSeconds / (sampleMilliseconds / 1000.0) /
+                                         Environment.ProcessorCount * 100.0;
                         if (percent >= 0.1)
                             rows.Add((p.ProcessName, percent, p.Id));
                     }
