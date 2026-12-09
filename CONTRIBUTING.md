@@ -1,47 +1,25 @@
-# Contributing to Tiny10Speeder
+# Developing Tiny10Speeder
 
-Thanks for helping test Tiny10Speeder. The project is intended to diagnose first and make only explainable, reversible changes.
+Tiny10Speeder is an experimental Windows optimisation engine. Contributions should deepen its understanding and control of Windows subsystems, not add cosmetic tweak counts.
 
-## Before opening an issue
-
-1. State your Windows edition, version/build and whether it is a modified image (Tiny10, Atlas, etc.).
-2. Include CPU model, RAM amount, storage type and relevant device model.
-3. Describe the symptom, when it occurs and whether it is reproducible.
-4. Use **Export deep diagnostics** and attach the report after reviewing it for usernames, computer names or other information you do not want to share.
-5. Include the exact Tiny10Speeder version and whether it was run elevated.
-
-Never attach passwords, product keys, personal documents or raw memory dumps.
-
-## Development setup
-
+## Build
 - Windows 10 x64
 - .NET 8 SDK
-- Git
-
-Build:
 
 ```powershell
 dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
 dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release
 ```
 
-Publish a portable executable:
+## Engineering principles
+- Prefer documented Windows APIs and supported configuration interfaces.
+- Detect hardware and OS capabilities before applying settings.
+- Back up persistent settings and provide a reliable restore path.
+- Treat unsupported settings as unsupported, not as successful no-ops.
+- Avoid bulk service disabling, security weakening and arbitrary registry folklore.
+- Keep experimental low-level features isolated and explicitly opt-in.
+- Measure performance changes under repeatable workloads; don't infer gains from idle CPU percentages.
+- Core functionality should work locally without a cloud AI dependency.
 
-```powershell
-dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
-```
-
-## Change requirements
-
-- Prefer documented Windows APIs and supported diagnostics interfaces.
-- Keep diagnostic collection read-only unless the user explicitly starts an operation.
-- Back up every setting before changing it.
-- Provide a restore path for every persistent modification.
-- Do not disable Defender, Windows Update, security mitigations or arbitrary driver/service groups.
-- Do not report unavailable telemetry as zero.
-- Include failure handling for stripped Windows images and unsupported hardware.
-- Explain how a change can be verified and rolled back.
-
-## Hardware testing
-
-Test on a clean Windows 10 x64 VM where possible, then on physical hardware. Record before/after measurements using the same workload and sampling duration. Do not claim a performance improvement from a single idle reading.
+## Testing
+Test on a Windows 10 x64 VM first, then physical hardware. Include the CPU model, Windows build, firmware context and whether the image is modified. Test apply, reboot persistence and restore behaviour. Aggressive profiles must be checked for heat, stability and battery impact.
