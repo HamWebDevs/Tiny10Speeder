@@ -7,6 +7,11 @@ internal sealed class MainForm : Form
     private readonly SystemOptimizer optimizer = new();
     private readonly Label cpuLabel = new();
     private readonly Label statusLabel = new();
+    private readonly Label contextLabel = new();
+    private readonly WindowsInternalsMonitor internalsMonitor = new();
+    private readonly AdaptiveOptimizationEngine adaptiveGovernor = new();
+    private readonly System.Windows.Forms.Timer adaptiveTimer = new() { Interval = 30000 };
+    private bool adaptiveEnabled;
     private readonly DataGridView processGrid = new();
     private readonly PerformanceCounter? totalCpu;
     private readonly System.Windows.Forms.Timer refreshTimer = new() { Interval = 4000 };
@@ -37,10 +42,16 @@ internal sealed class MainForm : Form
         Shown += async (_, _) => await RefreshCpuAsync();
         refreshTimer.Tick += async (_, _) => await RefreshCpuAsync();
         refreshTimer.Start();
+        adaptiveTimer.Tick += (_, _) =>
+        {
+            if (adaptiveEnabled) SetStatus(adaptiveGovernor.EvaluateAndApply(optimizer));
+        };
         FormClosed += (_, _) =>
         {
             refreshTimer.Stop();
+            adaptiveTimer.Stop();
             totalCpu?.Dispose();
+            internalsMonitor.Dispose();
         };
     }
 
@@ -75,6 +86,11 @@ internal sealed class MainForm : Form
         cpuLabel.Font = new Font("Segoe UI", 20, FontStyle.Bold);
         cpuLabel.ForeColor = Color.FromArgb(255, 205, 105);
         cpuLabel.Dock = DockStyle.Fill;
+        contextLabel.Dock = DockStyle.Bottom;
+        contextLabel.Height = 26;
+        contextLabel.ForeColor = Color.FromArgb(165, 185, 200);
+        contextLabel.Text = "Memory and kernel activity sampling...";
+        cpuPanel.Controls.Add(contextLabel);
         cpuPanel.Controls.Add(cpuLabel);
         root.Controls.Add(cpuPanel, 0, 1);
 
@@ -128,6 +144,9 @@ internal sealed class MainForm : Form
 
         actions.Controls.Add(MakeButton("Restore process power mode", Color.FromArgb(65, 75, 90),
             () => SetSelectedProcessPowerMode(false)));
+
+        actions.Controls.Add(MakeButton("Enable adaptive governor", Color.FromArgb(30, 125, 95),
+            ToggleAdaptiveGovernor));
 
         actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 125, 95),
             () => SetStatus(optimizer.ApplySmartProfile())));
@@ -259,10 +278,29 @@ internal sealed class MainForm : Form
             cpuLabel.Text = systemCpu.HasValue
                 ? $"TOTAL CPU: {systemCpu.Value:0}%     |     {Environment.ProcessorCount} logical processors"
                 : $"Process sampling active     |     {Environment.ProcessorCount} logical processors";
+
+            MemorySnapshot memory = MemorySnapshot.Capture();
+            contextLabel.Text = $"{memory.Summary}    |    {internalsMonitor.CaptureSummary()}";
         }
         finally
         {
             refreshing = false;
+        }
+    }
+
+    private void ToggleAdaptiveGovernor()
+    {
+        adaptiveEnabled = !adaptiveEnabled;
+        if (adaptiveEnabled)
+        {
+            adaptiveGovernor.Reset();
+            adaptiveTimer.Start();
+            SetStatus("Adaptive governor enabled. It checks power state and memory context every 30 seconds, with a five-minute stability window.");
+        }
+        else
+        {
+            adaptiveTimer.Stop();
+            SetStatus("Adaptive governor disabled. The current power profile is left unchanged.");
         }
     }
 
