@@ -1,31 +1,60 @@
 # Tiny10Speeder
 
-**A deep Windows optimisation engine for older and modern PCs.**
+**A hardware-aware Windows performance and optimisation engine.**  
+Built for Windows 10 x64, older PCs and resource-constrained systems, with reversible power tuning, live Windows internals, memory-pressure awareness and an adaptive CPU governor.
 
-Tiny10Speeder is built to go beyond one-click debloat scripts and generic tweak collections. It focuses on processor power policy, Windows configuration, hardware-aware tuning and reversible changes. The first real-world target is an older Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10), but the architecture is intended to grow across Windows 10 x64 hardware.
+[![Build](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20x64-0078D4)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
+![Status](https://img.shields.io/badge/status-experimental-orange)
 
-This is an experimental personal project. It is not currently positioned as a public release. The code may be useful to other developers and Windows tinkerers, and can be built upon if it is eventually open-sourced.
+> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). It is not yet a stable public release. Changes are being developed against real Windows APIs and should be tested on each machine before relying on them.
 
-## Current capabilities
+## Proof-of-concept interface
 
-### Processor and power tuning
-- Creates a separate Tiny10Speeder power plan rather than overwriting the user's original plan.
-- Detects processor model, logical processor count, installed RAM, system-drive type and AC/battery state.
-- Smart Tune selects an efficiency, balanced or responsiveness profile using hardware and power context.
-- Balanced profile configures processor minimum/maximum state, energy performance preference (EPP), efficient boost preference and core-parking policy where supported.
-- Efficiency profile favours lower energy preference, relaxed parking and configurable CPU ceilings.
-- Maximum responsiveness profile requests aggressive boost, minimum EPP and unparked cores where supported.
-- Unsupported processor/firmware settings are skipped rather than treated as universal.
-- Original power plan is retained and can be restored.
+![Tiny10Speeder dashboard concept](docs/images/tiny10speeder-dashboard-poc.svg)
 
-### Windows configuration
-- Reduces selected Windows visual effects and transparency settings with backups.
-- Cleans old temporary files while skipping locked files and reparse points.
-- Restores saved visual settings and the original power plan.
+*This is a designed UI concept to communicate the intended experience, not a screenshot captured from a running executable. The live WinForms interface is still evolving.*
 
-### Live activity view
-- Displays total CPU activity and sampled per-process CPU consumption.
-- Opens Task Manager and Windows Startup Apps for deeper manual control.
+## The five engine pillars
+
+### 1. Intelligent Windows governor
+- Hardware-aware profile selection using processor model, logical processor count, RAM, power source and system-drive type.
+- Optional adaptive governor checks system context every 30 seconds.
+- Five-minute stability window prevents profile oscillation; AC/battery transitions can be acted on immediately.
+- User can turn adaptive mode off without changing the currently selected power profile.
+
+### 2. Memory intelligence
+- Reads physical memory totals, available memory and Windows memory-load percentage through `GlobalMemoryStatusEx`.
+- Classifies available-memory pressure as low, moderate, high or critical.
+- Provides practical recommendations rather than running dubious RAM cleaners, flushing standby lists or forcibly trimming every process.
+- Memory pressure is context for decisions, not a reason to kill applications automatically.
+
+### 3. Hardware-aware power engine
+- Creates a separate Tiny10Speeder power plan and preserves the original active plan.
+- Configures processor minimum/maximum state, energy performance preference (EPP), boost mode and core parking where exposed by CPU/firmware.
+- Balanced, efficiency and maximum-responsiveness profiles.
+- Detects battery operation and adapts profile recommendations.
+- Unsupported settings are skipped rather than assumed to exist.
+
+### 4. Windows internals
+- Live sampling of processor DPC time, interrupt time, processor queue length and context switches per second where Windows performance counters are available.
+- Per-process CPU sampling and optional Windows process power throttling (EcoQoS-style execution-speed policy).
+- Uses these signals to distinguish ordinary application CPU use from kernel/driver-side activity.
+- Missing counters are treated as unavailable, not as zero activity.
+
+### 5. Adaptive optimisation
+- A live governor combines hardware capability, power state and memory pressure.
+- Stability window reduces profile flapping.
+- Every tuning action is explicit or enabled by the user; no background service is installed.
+- Core optimisation remains local and offline. No cloud AI dependency is required.
+
+## Existing Windows controls
+- Reduce selected Windows visual effects and transparency, with saved original values.
+- Clean old temporary files while skipping locked files and reparse points.
+- Restore the original power plan and saved visual settings.
+- Open Windows Startup Apps, Task Manager and Opera GX system settings.
+- Select a running process and request a lower-power execution mode, or restore its normal process power mode.
 
 ## Build
 
@@ -35,38 +64,28 @@ Requirements:
 
 ```powershell
 dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
-dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release
+dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
 dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-The self-contained executable is in:
+GitHub Actions builds a self-contained Windows x64 executable and packages it as a portable ZIP. Download the `Tiny10Speeder-win-x64` artifact from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
 
-`Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish\`
-
-GitHub Actions builds a portable ZIP on pushes and manual workflow runs. Download it from the latest successful run's Artifacts section.
-
-## Design principles
-
-1. Tune the actual Windows subsystem rather than applying cosmetic tweak lists.
-2. Preserve original settings and provide a restore path.
-3. Detect unsupported settings and hardware capabilities.
-4. Never disable security protections or blindly disable services.
+## Safety and engineering principles
+1. Preserve original settings and provide a restore path.
+2. Never disable Defender, firewall, updates or other security protections.
+3. Never mass-disable Windows services or apply unexplained registry folklore.
+4. Prefer documented Windows APIs and detect unsupported hardware/OS capabilities.
 5. Do not promise a speed increase without repeatable measurements.
-6. Prefer documented Windows interfaces. Experimental low-level features must be isolated and opt-in.
-7. Keep the app useful offline and avoid requiring a cloud AI service for core functionality.
+6. Aggressive CPU profiles can increase heat, fan noise and battery drain.
+7. No kernel patching, boot-file modification, microcode changes or driver binary modification.
 
-## Planned deep-engine work
+## Repository topics / discoverability
+Suggested GitHub topics: `windows-optimization`, `windows-10`, `tiny10`, `system-optimization`, `performance-tuning`, `cpu-tuning`, `power-management`, `memory-management`, `windows-internals`, `winforms`, `dotnet`, `csharp`.
 
-- Hardware capability discovery and adaptive profiles.
-- Startup item control with safe disable/restore.
-- Service dependency and trigger-start awareness.
-- Memory pressure and standby-cache policy controls, only where evidence supports a benefit.
-- Storage optimisation based on SSD/HDD detection and Windows maintenance APIs.
-- Windows scheduler and foreground responsiveness tuning.
-- Thermal and throttling-aware profile adaptation where reliable sensor data is available.
-- A controlled experiment engine: change one variable, run a repeatable workload, compare results, roll back regressions.
-- Optional local AI assistant for explaining settings and generating proposed tuning plans, with explicit approval before changes.
-
-## Safety
-
-Aggressive profiles can increase temperature, fan noise and power consumption. Performance settings vary by CPU, firmware and Windows edition. Unsupported settings are not forced. Tiny10Speeder does not modify kernel binaries, boot files, microcode, security protections or driver binaries.
+## Roadmap
+- Safe reversible startup application manager.
+- Service dependency and trigger-start awareness (recommendations first, never blind disabling).
+- Storage maintenance selected by SSD/HDD type and Windows-supported maintenance APIs.
+- Better sensor support for thermal and throttling-aware decisions.
+- Repeatable one-variable performance experiments with rollback on regressions.
+- Optional local AI explanation/planning layer, with explicit approval before any system change.
