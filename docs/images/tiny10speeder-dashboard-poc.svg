@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title desc">
+<title id="title">Tiny10Speeder proof-of-concept dashboard concept</title>
+<desc id="desc">Concept interface showing CPU, memory pressure, Windows kernel activity, adaptive governor, and reversible power profiles.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111821"/><stop offset="1" stop-color="#202b38"/></linearGradient>
+ <linearGradient id="green" x2="1"><stop stop-color="#27b985"/><stop offset="1" stop-color="#70e0a9"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#000" flood-opacity=".25"/></filter>
+</defs>
+<rect width="1440" height="920" fill="#0b1016"/>
+<rect x="26" y="24" width="1388" height="872" rx="22" fill="url(#bg)" stroke="#344250" filter="url(#shadow)"/>
+<rect x="26" y="24" width="270" height="872" rx="22" fill="#141d27"/>
+<rect x="274" y="24" width="22" height="872" fill="#141d27"/>
+<circle cx="66" cy="69" r="17" fill="url(#green)"/>
+<path d="M59 69h14M66 62v14" stroke="#10251e" stroke-width="3" stroke-linecap="round"/>
+<text x="96" y="76" fill="#f4f8fb" font-family="Segoe UI,Arial" font-size="22" font-weight="700">TINY10SPEEDER</text>
+<text x="54" y="126" fill="#75899b" font-family="Segoe UI,Arial" font-size="12" letter-spacing="2">CONTROL CENTRE</text>
+<g font-family="Segoe UI,Arial" font-size="16">
+ <rect x="43" y="151" width="236" height="48" rx="10" fill="#233b37"/><rect x="43" y="151" width="4" height="48" rx="2" fill="#55d39a"/><text x="68" y="181" fill="#e7fff4" font-weight="600">Overview</text>
+ <text x="68" y="243" fill="#9aabba">Adaptive governor</text><text x="68" y="303" fill="#9aabba">CPU &amp; power</text><text x="68" y="363" fill="#9aabba">Memory intelligence</text><text x="68" y="423" fill="#9aabba">Windows internals</text><text x="68" y="483" fill="#9aabba">Startup manager</text><text x="68" y="543" fill="#9aabba">Restore centre</text>
+</g>
+<g fill="#60798a"><circle cx="55" cy="237" r="5"/><circle cx="55" cy="297" r="5"/><circle cx="55" cy="357" r="5"/><circle cx="55" cy="417" r="5"/><circle cx="55" cy="477" r="5"/><circle cx="55" cy="537" r="5"/></g>
+<rect x="48" y="814" width="226" height="54" rx="10" fill="#1d2a35" stroke="#344756"/>
+<text x="66" y="837" fill="#8fa5b6" font-family="Segoe UI,Arial" font-size="11" letter-spacing="1">SYSTEM PROFILE</text><text x="66" y="856" fill="#d9e8ee" font-family="Segoe UI,Arial" font-size="14">Windows 10 · x64</text>
+<text x="336" y="81" fill="#f4f8fb" font-family="Segoe UI,Arial" font-size="30" font-weight="700">Performance overview</text>
+<text x="336" y="111" fill="#8da0b0" font-family="Segoe UI,Arial" font-size="15">Hardware-aware tuning, live system signals and reversible changes.</text>
+<rect x="1190" y="55" width="180" height="42" rx="21" fill="#173e33" stroke="#2d9e72"/><circle cx="1215" cy="76" r="5" fill="#5ee0a5"/><text x="1230" y="82" fill="#9cf0c7" font-family="Segoe UI,Arial" font-size="14">Adaptive: ON</text>
+<!-- metrics -->
+<g filter="url(#shadow)">
+ <rect x="336" y="145" width="320" height="164" rx="15" fill="#1b2732" stroke="#344554"/>
+ <rect x="676" y="145" width="320" height="164" rx="15" fill="#1b2732" stroke="#344554"/>
+ <rect x="1016" y="145" width="354" height="164" rx="15" fill="#1b2732" stroke="#344554"/>
+</g>
+<g font-family="Segoe UI,Arial">
+ <text x="362" y="180" fill="#91a4b4" font-size="13" letter-spacing="1">CPU UTILISATION</text><text x="362" y="245" fill="#f4f8fb" font-size="47" font-weight="700">18<tspan font-size="22" fill="#91a4b4">%</tspan></text><path d="M495 252 L516 237 L535 244 L554 215 L574 225 L595 193 L619 205 L637 185" fill="none" stroke="#54d69b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="362" y="281" fill="#7f94a5" font-size="13">4 logical processors · sampled live</text>
+ <text x="702" y="180" fill="#91a4b4" font-size="13" letter-spacing="1">PHYSICAL MEMORY</text><text x="702" y="245" fill="#f4f8fb" font-size="47" font-weight="700">72<tspan font-size="22" fill="#91a4b4">%</tspan></text><rect x="702" y="263" width="265" height="7" rx="4" fill="#344654"/><rect x="702" y="263" width="191" height="7" rx="4" fill="#e8b85c"/><text x="702" y="291" fill="#7f94a5" font-size="13">2.2 GB available · moderate pressure</text>
+ <text x="1042" y="180" fill="#91a4b4" font-size="13" letter-spacing="1">KERNEL ACTIVITY</text><text x="1042" y="235" fill="#f4f8fb" font-size="27" font-weight="700">Low overhead</text><text x="1042" y="267" fill="#9fb1be" font-size="14">DPC 0.2% · Interrupts 0.1%</text><text x="1042" y="291" fill="#7f94a5" font-size="13">Queue depth 0.0</text>
+</g>
+<!-- governor -->
+<rect x="336" y="333" width="1034" height="192" rx="15" fill="#1b2732" stroke="#344554"/>
+<text x="364" y="373" fill="#f4f8fb" font-family="Segoe UI,Arial" font-size="20" font-weight="700">Intelligent Windows governor</text>
+<text x="364" y="402" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="14">Policy selected from processor capability, AC/battery state and memory pressure.</text>
+<rect x="364" y="430" width="236" height="66" rx="10" fill="#173e33" stroke="#2d9e72"/><text x="385" y="457" fill="#8ce8bb" font-family="Segoe UI,Arial" font-size="12">ACTIVE PROFILE</text><text x="385" y="481" fill="#effff7" font-family="Segoe UI,Arial" font-size="19" font-weight="700">Balanced</text>
+<text x="633" y="454" fill="#d7e3e9" font-family="Segoe UI,Arial" font-size="15">Stable policy</text><text x="633" y="479" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">5-minute hold prevents rapid profile switching.</text>
+<rect x="1112" y="444" width="226" height="42" rx="8" fill="#2b795e"/><text x="1225" y="471" fill="#ffffff" font-family="Segoe UI,Arial" font-size="14" text-anchor="middle" font-weight="600">Review tuning</text>
+<!-- power profiles -->
+<text x="336" y="579" fill="#f4f8fb" font-family="Segoe UI,Arial" font-size="21" font-weight="700">Power profiles</text>
+<g>
+ <rect x="336" y="601" width="320" height="142" rx="14" fill="#1b2732" stroke="#2d9e72"/><text x="360" y="637" fill="#a1f0c8" font-family="Segoe UI,Arial" font-size="17" font-weight="700">Balanced</text><text x="360" y="666" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Moderate EPP · efficient boost</text><text x="360" y="689" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Controlled core parking</text><text x="360" y="721" fill="#64dda5" font-family="Segoe UI,Arial" font-size="12">CURRENT PROFILE</text>
+ <rect x="676" y="601" width="320" height="142" rx="14" fill="#1b2732" stroke="#344554"/><text x="700" y="637" fill="#e8c477" font-family="Segoe UI,Arial" font-size="17" font-weight="700">Efficiency</text><text x="700" y="666" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Lower boost preference</text><text x="700" y="689" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Reduced sustained CPU ceiling</text><text x="700" y="721" fill="#9fb1be" font-family="Segoe UI,Arial" font-size="12">FOR BATTERY / THERMAL HEADROOM</text>
+ <rect x="1016" y="601" width="354" height="142" rx="14" fill="#1b2732" stroke="#344554"/><text x="1040" y="637" fill="#e9a66d" font-family="Segoe UI,Arial" font-size="17" font-weight="700">Maximum responsiveness</text><text x="1040" y="666" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Aggressive boost · minimum EPP</text><text x="1040" y="689" fill="#8fa3b2" font-family="Segoe UI,Arial" font-size="13">Unpark cores where supported</text><text x="1040" y="721" fill="#9fb1be" font-family="Segoe UI,Arial" font-size="12">HIGHER HEAT / FAN / BATTERY USE</text>
+</g>
+<rect x="336" y="773" width="1034" height="77" rx="12" fill="#16232d" stroke="#344554"/>
+<circle cx="365" cy="811" r="8" fill="#54d69b"/><text x="388" y="805" fill="#dce8ed" font-family="Segoe UI,Arial" font-size="14" font-weight="600">Reversible by design</text><text x="388" y="829" fill="#879cab" font-family="Segoe UI,Arial" font-size="13">Original power plan preserved · unsupported controls skipped · no security weakening</text>
+<text x="1348" y="878" text-anchor="end" fill="#657b8b" font-family="Segoe UI,Arial" font-size="11">UI CONCEPT / PROOF OF CONCEPT · NOT A CAPTURE FROM A RUNNING BUILD</text>
+</svg>
