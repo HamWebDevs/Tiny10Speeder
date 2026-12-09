@@ -20,10 +20,13 @@ jobs:
         run: dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
       - name: Build
         run: dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
-      - name: Publish
+      - name: Publish self-contained single-file executable
         run: dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
-      - name: Upload executable
+      - name: Package portable ZIP
+        shell: pwsh
+        run: Compress-Archive -Path .\Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish\* -DestinationPath .\Tiny10Speeder-win-x64.zip -Force
+      - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
         with:
           name: Tiny10Speeder-win-x64
-          path: Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish\
+          path: Tiny10Speeder-win-x64.zip
