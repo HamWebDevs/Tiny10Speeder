@@ -1,0 +1,29 @@
+name: Build Tiny10Speeder
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
+      - name: Build
+        run: dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
+      - name: Publish
+        run: dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tiny10Speeder-win-x64
+          path: Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish\
