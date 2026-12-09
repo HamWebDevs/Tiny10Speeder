@@ -40,6 +40,19 @@ internal sealed class SystemOptimizer
         }
     }
 
+    public string ApplySmartProfile()
+    {
+        HardwareSnapshot hardware = HardwareSnapshot.Capture();
+        string result = hardware.RecommendedProfile switch
+        {
+            "Efficiency" => ApplyCpuProfile(true),
+            "Responsiveness" => ApplyResponsiveCpuProfile(),
+            _ => ApplyCpuProfile(false)
+        };
+
+        return $"Smart profile: {hardware.RecommendedProfile}. {hardware.RecommendationReason} {result} Hardware: {hardware.Summary}";
+    }
+
     public string ApplyCpuProfile(bool cooler)
     {
         string plan = GetOrCreateCustomPlan();
