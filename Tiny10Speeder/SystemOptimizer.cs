@@ -10,6 +10,9 @@ internal sealed class SystemOptimizer
     private const string ProcessorGroup = "54533251-82be-4824-96c1-47b60b740d00";
     private const string MinProcessor = "893dee8e-2bef-41e0-89c6-b55d0929964c";
     private const string MaxProcessor = "bc5038f7-23e0-4960-96da-33abaf5935ec";
+    private const string CoreParkingMin = "0cc5b647-c1df-4637-891a-dec35c318583";
+    private const string EnergyPreference = "36687f9e-e3a5-4dbf-b1dc-15eb381c6863";
+    private const string ProcessorBoostMode = "be337238-0d82-4146-a960-4f3749d470c7";
     private const string VisualPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
     private const string PersonalizePath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
@@ -39,32 +42,67 @@ internal sealed class SystemOptimizer
 
     public string ApplyCpuProfile(bool cooler)
     {
-        EnsureOriginalPowerPlanSaved();
+        string plan = GetOrCreateCustomPlan();
+        int maxAc = cooler ? 90 : 100;
+        int maxDc = cooler ? 80 : 100;
+        int epp = cooler ? 65 : 25;
+        int boost = 3; // Efficient Enabled. Unsupported firmware settings are safely skipped.
+        int parkedMinimum = cooler ? 0 : 25;
 
+        SetProcessorValue(plan, "/setacvalueindex", MinProcessor, 5);
+        SetProcessorValue(plan, "/setacvalueindex", MaxProcessor, maxAc);
+        SetProcessorValue(plan, "/setdcvalueindex", MinProcessor, 5);
+        SetProcessorValue(plan, "/setdcvalueindex", MaxProcessor, maxDc);
+        TrySetProcessorValue(plan, "/setacvalueindex", EnergyPreference, epp);
+        TrySetProcessorValue(plan, "/setdcvalueindex", EnergyPreference, Math.Min(100, epp + 15));
+        TrySetProcessorValue(plan, "/setacvalueindex", ProcessorBoostMode, boost);
+        TrySetProcessorValue(plan, "/setdcvalueindex", ProcessorBoostMode, cooler ? 3 : 4);
+        TrySetProcessorValue(plan, "/setacvalueindex", CoreParkingMin, parkedMinimum);
+        TrySetProcessorValue(plan, "/setdcvalueindex", CoreParkingMin, 0);
+
+        RunPowerCfg("/setactive", plan);
+        return cooler
+            ? "Efficiency profile applied. Lower boost preference, relaxed core parking and 90% AC / 80% battery CPU ceiling. Unsupported CPU controls were skipped."
+            : "Balanced profile applied. Efficient boost, moderate energy preference and controlled core parking. Unsupported CPU controls were skipped.";
+    }
+
+    public string ApplyResponsiveCpuProfile()
+    {
+        string plan = GetOrCreateCustomPlan();
+        SetProcessorValue(plan, "/setacvalueindex", MinProcessor, 5);
+        SetProcessorValue(plan, "/setacvalueindex", MaxProcessor, 100);
+        SetProcessorValue(plan, "/setdcvalueindex", MinProcessor, 5);
+        SetProcessorValue(plan, "/setdcvalueindex", MaxProcessor, 100);
+        TrySetProcessorValue(plan, "/setacvalueindex", EnergyPreference, 0);
+        TrySetProcessorValue(plan, "/setdcvalueindex", EnergyPreference, 10);
+        TrySetProcessorValue(plan, "/setacvalueindex", ProcessorBoostMode, 2);
+        TrySetProcessorValue(plan, "/setdcvalueindex", ProcessorBoostMode, 2);
+        TrySetProcessorValue(plan, "/setacvalueindex", CoreParkingMin, 100);
+        TrySetProcessorValue(plan, "/setdcvalueindex", CoreParkingMin, 100);
+        RunPowerCfg("/setactive", plan);
+        return "Maximum responsiveness profile applied. Requests minimum energy preference, aggressive boost and unparked cores where the CPU and firmware support them. Higher heat, fan noise and battery use are possible.";
+    }
+
+    private string GetOrCreateCustomPlan()
+    {
+        EnsureOriginalPowerPlanSaved();
         if (string.IsNullOrWhiteSpace(backup.CustomPowerScheme))
         {
             string active = ExtractGuid(RunPowerCfg("/getactivescheme"));
-            backup.CustomPowerScheme = ExtractGuid(
-                RunPowerCfg("/duplicatescheme", active));
+            backup.CustomPowerScheme = ExtractGuid(RunPowerCfg("/duplicatescheme", active));
             SaveBackup();
         }
 
         string plan = backup.CustomPowerScheme!;
         RunPowerCfg("/changename", plan, "Tiny10Speeder CPU Profile",
             "Created by Tiny10Speeder. Original plan is preserved.");
+        return plan;
+    }
 
-        int maxAc = cooler ? 90 : 100;
-        int maxDc = cooler ? 80 : 100;
-
-        SetProcessorValue(plan, "/setacvalueindex", MinProcessor, 5);
-        SetProcessorValue(plan, "/setacvalueindex", MaxProcessor, maxAc);
-        SetProcessorValue(plan, "/setdcvalueindex", MinProcessor, 5);
-        SetProcessorValue(plan, "/setdcvalueindex", MaxProcessor, maxDc);
-
-        RunPowerCfg("/setactive", plan);
-        return cooler
-            ? "Cooler profile applied: 90% AC / 80% battery CPU ceiling."
-            : "Balanced profile applied: 100% CPU ceiling, 5% minimum.";
+    private void TrySetProcessorValue(string plan, string mode, string setting, int value)
+    {
+        try { SetProcessorValue(plan, mode, setting, value); }
+        catch { /* Some CPUs, firmware and Windows builds do not expose every setting. */ }
     }
 
     private void SetProcessorValue(string plan, string mode, string setting, int value)
