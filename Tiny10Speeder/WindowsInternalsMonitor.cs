@@ -24,12 +24,11 @@ internal sealed class WindowsInternalsMonitor : IDisposable
 
     public string CaptureSummary()
     {
-        float dpc = Read(dpcTime);
-        float interrupts = Read(interruptTime);
-        float queue = Read(processorQueue);
-        float switches = Read(contextSwitches);
-
-        return $"Kernel activity: DPC {dpc:0.0}% | interrupts {interrupts:0.0}% | ready queue {queue:0.0} | context switches {switches:0}/s";
+        string dpc = Format(Read(dpcTime), "0.0") + "%";
+        string interrupts = Format(Read(interruptTime), "0.0") + "%";
+        string queue = Format(Read(processorQueue), "0.0");
+        string switches = Format(Read(contextSwitches), "0") + "/s";
+        return $"Kernel: DPC {dpc} | IRQ {interrupts} | queue {queue} | context switches {switches}";
     }
 
     private static PerformanceCounter? CreateCounter(string category, string counter, string? instance = null)
@@ -48,10 +47,13 @@ internal sealed class WindowsInternalsMonitor : IDisposable
         try { _ = counter?.NextValue(); } catch { }
     }
 
-    private static float Read(PerformanceCounter? counter)
+    private static float? Read(PerformanceCounter? counter)
     {
-        try { return counter?.NextValue() ?? 0; } catch { return 0; }
+        try { return counter?.NextValue(); } catch { return null; }
     }
+
+    private static string Format(float? value, string format) =>
+        value.HasValue ? value.Value.ToString(format) : "n/a";
 
     public void Dispose()
     {
