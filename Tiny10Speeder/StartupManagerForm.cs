@@ -187,7 +187,10 @@ internal sealed class StartupManagerForm : Form
             string registryPath = source == "HKCU RunOnce"
                 ? @"Software\Microsoft\Windows\CurrentVersion\RunOnce"
                 : @"Software\Microsoft\Windows\CurrentVersion\Run";
-            backups.Add(new StartupBackup { Name = name, Source = source, Command = command, RegistryPath = registryPath });
+            using RegistryKey readKey = Registry.CurrentUser.OpenSubKey(registryPath, false)
+                ?? throw new InvalidOperationException("Could not read the current-user startup key.");
+            RegistryValueKind originalKind = readKey.GetValueKind(name);
+            backups.Add(new StartupBackup { Name = name, Source = source, Command = command, RegistryPath = registryPath, RegistryKind = originalKind.ToString() });
             SaveBackups();
             using RegistryKey key = Registry.CurrentUser.OpenSubKey(registryPath, true)
                 ?? throw new InvalidOperationException("Could not open the current-user startup key for writing.");
@@ -223,7 +226,9 @@ internal sealed class StartupManagerForm : Form
                 ?? throw new InvalidOperationException("Could not open the current-user startup key.");
             if (key.GetValue(item.Name) is not null)
                 throw new IOException("A startup value with that name already exists. It was not overwritten.");
-            key.SetValue(item.Name, item.Command, RegistryValueKind.String);
+            RegistryValueKind kind = Enum.TryParse(item.RegistryKind, out RegistryValueKind parsed)
+                ? parsed : RegistryValueKind.String;
+            key.SetValue(item.Name, item.Command, kind);
         }
 
         backups.RemoveAt(index);
@@ -237,6 +242,7 @@ internal sealed class StartupManagerForm : Form
         public string Source { get; set; } = "";
         public string Command { get; set; } = "";
         public string? RegistryPath { get; set; }
+        public string? RegistryKind { get; set; }
         public string? BackupFile { get; set; }
     }
 }
