@@ -18,6 +18,10 @@ internal sealed class SystemOptimizer
     private const string WhenPlayingVideo = "34c7b99f-9a6d-4b3c-8dc7-b6693b78cef4";
     private const string WirelessAdapterGroup = "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1";
     private const string WirelessPowerSavingMode = "12bbebe6-58d6-4636-95bb-3217ef867c1a";
+    private const string PcieGroup = "501a4d13-42af-4429-9fd1-a8218c268e20";
+    private const string PcieLinkState = "ee12f906-d277-404b-b6da-e5fa1a576df5";
+    private const string UsbGroup = "2a737441-1930-4402-8d77-b2bebba308a3";
+    private const string UsbSelectiveSuspend = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226";
     private const string VisualPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
     private const string PersonalizePath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
@@ -160,15 +164,24 @@ internal sealed class SystemOptimizer
         if (TrySetPowerValue(plan, "/setacvalueindex", MultimediaGroup, WhenPlayingVideo, 0)) applied++;
         if (TrySetPowerValue(plan, "/setdcvalueindex", MultimediaGroup, WhenPlayingVideo, 0)) applied++;
 
+        // Keep the older dual-core APU ready to respond without forcing maximum clocks.
+        // These changes affect AC power only; battery processor policy is preserved.
+        if (TrySetPowerValue(plan, "/setacvalueindex", ProcessorGroup, EnergyPreference, 10)) applied++;
+        if (TrySetPowerValue(plan, "/setacvalueindex", ProcessorGroup, ProcessorBoostMode, 3)) applied++;
+        if (TrySetPowerValue(plan, "/setacvalueindex", ProcessorGroup, CoreParkingMin, 100)) applied++;
+
+        // Reduce AC-only device wake/power-state transitions during a streaming session.
+        // This can help avoid USB controller sleep for a gamepad and PCIe link wake latency.
+        if (TrySetPowerValue(plan, "/setacvalueindex", PcieGroup, PcieLinkState, 0)) applied++;
+        if (TrySetPowerValue(plan, "/setacvalueindex", UsbGroup, UsbSelectiveSuspend, 0)) applied++;
+
         // On mains power, avoid Wi-Fi adapter power-saving transitions during cloud streaming.
         // Battery policy is deliberately left as copied from the user's original plan.
         if (TrySetPowerValue(plan, "/setacvalueindex", WirelessAdapterGroup, WirelessPowerSavingMode, 0))
             applied++;
 
         RunPowerCfg("/setactive", plan);
-        return applied == 5
-            ? "Streaming profile applied: Windows now favours video playback quality and performance, and Wi-Fi power saving is disabled while plugged in. Battery Wi-Fi policy is unchanged."
-            : $"Streaming profile applied with {applied}/5 supported settings. Unsupported or hidden controls were left unchanged. Battery Wi-Fi policy is unchanged.";
+        return $"Streaming session profile applied: {applied}/10 supported settings. Video quality, efficient CPU boost response, AC-only PCIe/USB wake behaviour and Wi-Fi performance are tuned where the device exposes them. Battery processor, USB, PCIe and Wi-Fi policies remain unchanged.";
     }
 
     private bool TrySetPowerValue(string plan, string mode, string subgroup, string setting, int value)
@@ -183,6 +196,17 @@ internal sealed class SystemOptimizer
             // Some Tiny10 images and wireless drivers do not expose every optional setting.
             return false;
         }
+    }
+
+    public string RestoreOriginalPowerPlanOnly()
+    {
+        if (string.IsNullOrWhiteSpace(backup.OriginalPowerScheme))
+            return "No original power plan was captured; nothing was changed.";
+        string active = ExtractGuid(RunPowerCfg("/getactivescheme"));
+        if (string.Equals(active, backup.OriginalPowerScheme, StringComparison.OrdinalIgnoreCase))
+            return "Original power plan is already active.";
+        RunPowerCfg("/setactive", backup.OriginalPowerScheme);
+        return "Original power plan restored after the streaming session.";
     }
 
     public string ApplyVisualOptimisations()
