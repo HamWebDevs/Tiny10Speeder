@@ -10,6 +10,8 @@ internal sealed class MainForm : Form
     private readonly Label contextLabel = new();
     private readonly WindowsInternalsMonitor internalsMonitor = new();
     private readonly AdaptiveOptimizationEngine adaptiveGovernor = new();
+    private readonly PerformanceBenchmarker benchmarker = new();
+    private readonly ServiceStartupAdvisor serviceAdvisor = new();
     private readonly System.Windows.Forms.Timer adaptiveTimer = new() { Interval = 30000 };
     private bool adaptiveEnabled;
     private Button? adaptiveButton;
@@ -183,6 +185,41 @@ internal sealed class MainForm : Form
                     "Confirm restore", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (answer == DialogResult.Yes)
                     SetStatus(optimizer.RestoreSavedSettings());
+            }));
+
+        actions.Controls.Add(MakeButton("Manage user startup items", Color.FromArgb(55, 85, 115),
+            () =>
+            {
+                using var manager = new StartupManagerForm();
+                manager.ShowDialog(this);
+            }));
+
+        actions.Controls.Add(MakeButton("Service startup advisor (read-only)", Color.FromArgb(65, 75, 90),
+            async () =>
+            {
+                SetStatus("Reviewing Windows service startup configuration...");
+                string summary = await Task.Run(() => serviceAdvisor.GetSummary());
+                SetStatus(summary);
+                MessageBox.Show(summary, "Service startup advisor", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }));
+
+        actions.Controls.Add(MakeButton("Optimise system drive", Color.FromArgb(90, 95, 65),
+            () =>
+            {
+                var answer = MessageBox.Show(
+                    "Run Windows' native drive optimisation for the Windows system drive? Windows chooses the correct operation for SSD or HDD. Administrator approval may be requested.",
+                    "Confirm drive optimisation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (answer == DialogResult.Yes)
+                    SetStatus(StorageMaintenance.StartSystemDriveOptimisation());
+            }));
+
+        actions.Controls.Add(MakeButton("Run CPU / memory benchmark", Color.FromArgb(75, 90, 125),
+            async () =>
+            {
+                SetStatus("Running short CPU and memory benchmark. Keep the laptop plugged in and avoid other heavy work for a fair comparison...");
+                string result = await Task.Run(() => benchmarker.Run());
+                SetStatus(result);
+                MessageBox.Show(result, "Tiny10Speeder benchmark", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }));
 
         actions.Controls.Add(MakeButton("Open Startup Apps", Color.FromArgb(65, 75, 90),
