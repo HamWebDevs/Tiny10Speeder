@@ -23,16 +23,20 @@ internal sealed class ServiceStartupAdvisor
 
         using Process process = Process.Start(start)
             ?? throw new InvalidOperationException("Could not start Windows PowerShell.");
-        string output = process.StandardOutput.ReadToEnd();
-        string error = process.StandardError.ReadToEnd();
-        process.WaitForExit(20000);
-        if (!process.HasExited)
+        Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+        Task<string> errorTask = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(20000))
         {
             process.Kill(true);
             throw new TimeoutException("Windows service inventory timed out.");
         }
+        process.WaitForExit();
+        string output = outputTask.GetAwaiter().GetResult();
+        string error = errorTask.GetAwaiter().GetResult();
         if (process.ExitCode != 0)
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? "Service inventory failed." : error);
+        if (string.IsNullOrWhiteSpace(output) || output.Trim() == "null")
+            throw new InvalidOperationException("Windows returned no service inventory.");
 
         using JsonDocument doc = JsonDocument.Parse(output);
         IEnumerable<JsonElement> services = doc.RootElement.ValueKind == JsonValueKind.Array
