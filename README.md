@@ -38,7 +38,7 @@ Built for Windows 10 x64, older PCs and resource-constrained systems, with rever
 - Unsupported settings are skipped rather than assumed to exist.
 
 ### 4. Windows internals
-- Live sampling of processor DPC time, interrupt time, processor queue length and context switches per second where Windows performance counters are available.
+- Live sampling of processor DPC time, interrupt time, processor queue length and context switches per second where Windows performance counters are available.\n- Reads CPU performance/utility counters and physical-disk transfer latency/queue depth when the Windows image exposes them. This helps separate CPU scheduling pressure from a storage bottleneck.
 - Per-process CPU sampling and optional Windows process power throttling (EcoQoS-style execution-speed policy).
 - Uses these signals to distinguish ordinary application CPU use from kernel/driver-side activity.
 - Missing counters are treated as unavailable, not as zero activity.
