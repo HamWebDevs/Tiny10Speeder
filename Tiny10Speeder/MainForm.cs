@@ -279,6 +279,10 @@ internal sealed class MainForm : Form
             () => OpenOperaPage("opera://settings/batterySaver"),
             "Opera's built-in background activity reduction: timer rescheduling, fewer background animations and reduced background-tab work."));
 
+        actions.Controls.Add(MakeButton("Opera GX performance & memory controls", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://settings/performance"),
+            "Opens Chromium performance controls where exposed by this Opera GX build. Review Memory Saver and energy-saving options. Prefer automatic or moderate memory saving; test active video and GeForce NOW after changing settings."));
+
         actions.Controls.Add(MakeButton("Opera GX background apps", Color.FromArgb(65, 95, 105),
             () => OpenOperaPage("opera://settings/system"),
             "Review background-app behaviour after closing Opera. This does not disable background tabs while the browser is open."));
