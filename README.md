@@ -4,7 +4,7 @@
 
 Built for Windows 10 x64 and resource-constrained systems. The focus is reversible Windows configuration, especially video playback and cloud gaming workloads.
 
-> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). The project is not yet a stable public release. Unsupported settings are skipped and original power settings are preserved for restoration.
+> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). Version 0.7.0 is an experimental public preview; use the restore options and review each change before applying it. Unsupported settings are skipped and original power settings are preserved for restoration.
 
 ## Core tuning features
 
@@ -23,8 +23,9 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Designed for browser video and cloud gaming workloads such as GeForce NOW.
 - Includes an optional link to the open-source h264ify extension, which can steer YouTube towards H.264 on older graphics hardware.
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
-- Opens Opera GX's inactive-tab snoozing, Battery Saver and background-app settings directly. These use Opera's own Chromium scheduling and tab lifecycle controls instead of a risky external process-priority hack.
+- Opens Opera GX's inactive-tab snoozing, Battery Saver, performance/memory and background-app settings directly. These use Opera's own Chromium scheduling and tab lifecycle controls instead of a risky external process-priority hack.
 - Adds an on-demand `opera://discards` shortcut to inspect Chromium tab lifecycle state, including visibility, freezing and discard eligibility. Per-tab discard/freeze actions remain manual so active playback, calls, uploads and unsaved work are not disrupted.
+- Adds a direct `opera://settings/performance` shortcut to reach Memory Saver and related browser-native controls where the installed Opera GX version exposes them. The app does not force browser flags, rewrite profile databases or apply blanket renderer priority reductions.
 - Adds direct shortcuts to `opera://gpu` and `opera://media-internals`. The first shows whether Video Decode is available; the second shows the decoder selected for an active video, helping distinguish GPU decoding from CPU software decoding.
 - Decoder inspection is on-demand only. Tiny10Speeder does not scrape browser internals, collect browsing data or run a background media monitor.
 - GX Control remains the browser-native place to inspect and limit CPU/RAM/network use. Avoid a hard CPU cap during video playback or GeForce NOW because it can throttle the foreground workload too.
