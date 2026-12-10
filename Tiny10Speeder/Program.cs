@@ -9,7 +9,8 @@ internal static class Program
 
         bool background = args.Contains("--background", StringComparer.OrdinalIgnoreCase);
         bool applyStreaming = args.Contains("--apply-streaming", StringComparer.OrdinalIgnoreCase);
+        bool autoStreaming = args.Contains("--auto-streaming", StringComparer.OrdinalIgnoreCase);
 
-        Application.Run(new MainForm(background, applyStreaming));
+        Application.Run(new MainForm(background, applyStreaming, autoStreaming));
     }
 }
