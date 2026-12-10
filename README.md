@@ -25,6 +25,12 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
 - Unsupported hidden settings are skipped safely.
 
+### Memory and legacy graphics safeguards
+- Adds an administrator-approved recovery action to restore Windows-managed pagefile sizing. It does not force a fixed pagefile size and requires a restart to take effect.
+- Keeps Windows memory compression, the pagefile and core memory-management services under Windows control; no registry folklore or blanket service disabling.
+- Provides a direct link to AMD's official A6-4400M / Radeon HD 7520G support page. AMD classifies this APU as legacy and lists no further driver releases; the final Windows 10 WHQL package shown is Catalyst 15.7.1 (July 2015), with a later Crimson 16.2.1 beta. Driver installation remains a deliberate manual decision, not an unattended app action.
+- Hardware video decoding depends on the installed Radeon driver, codec, browser build and stream format. The app does not claim that enabling browser acceleration guarantees hardware decoding.
+
 ### Practical Windows controls
 - Reversible current-user startup manager for Run / RunOnce entries and Startup-folder shortcuts.
 - Native Windows drive optimisation using `defrag /O`, allowing Windows to choose the correct SSD or HDD operation.
@@ -68,7 +74,7 @@ GitHub Actions builds a self-contained Windows x64 executable and publishes both
 ## Roadmap
 
 - Validate foreground session detection and power-plan restoration on real hardware.
-- More reversible, workload-specific Windows settings for browsers and video decoding.
-- Better handling of per-app graphics preferences on systems with multiple GPUs.
-- More targeted network-adapter options with clear AC/battery trade-offs.
-- A cleaner guided interface with explanations before applying changes.
+- Add capability-aware browser process controls only where they can be proven safe and reversible.
+- Improve shell recovery and responsiveness without disabling Windows search, indexing or shell components.
+- Add clearer verification of browser hardware decoding without a permanent monitoring loop.
+- Continue testing memory and network policies against real hardware rather than applying generic registry bundles.
