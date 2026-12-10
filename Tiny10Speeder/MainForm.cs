@@ -293,6 +293,14 @@ internal sealed class MainForm : Form
             () => OpenOperaPage("opera://media-internals"),
             "Opens Chromium's media diagnostics. Start or resume a video first, then inspect its player entry for video_codec_name and video_decoder. A GPU/D3D11 decoder indicates a hardware path; a software decoder means the CPU is doing the decode."));
 
+        actions.Controls.Add(MakeButton("Legacy Video Compatibility Engine", Color.FromArgb(30, 125, 95),
+            () =>
+            {
+                using var engine = new VideoCompatibilityForm();
+                engine.ShowDialog(this);
+            },
+            "Identifies the graphics adapter, matches known legacy codec capabilities, and provides a YouTube H.264 compatibility route plus decoder verification."));
+        
         actions.Controls.Add(MakeButton("AMD legacy graphics drivers (official)", Color.FromArgb(65, 75, 90),
             () => OpenSettings("https://www.amd.com/en/support/downloads/drivers.html/processors/a-series/a6-series-apu-for-laptops/a6-4400m-with-radeon-hd-7520g.html"),
             "Official AMD support page for the A6-4400M / Radeon HD 7520G. AMD lists this hardware as legacy; do not install an unrelated newer Radeon package."));
