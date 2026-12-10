@@ -4,7 +4,7 @@
 
 Built for Windows 10 x64 and resource-constrained systems. The focus is reversible Windows configuration, especially video playback and cloud gaming workloads.
 
-> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). Version 0.7.0 is an experimental public preview; use the restore options and review each change before applying it. Unsupported settings are skipped and original power settings are preserved for restoration.
+> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). Version 0.8.0 is an experimental personal-use build; use the restore options and review each change before applying it. Unsupported settings are skipped and original power settings are preserved for restoration.
 
 ## Core tuning features
 
@@ -54,8 +54,8 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
 - Open Windows graphics settings, Game Mode settings and Opera GX system settings.
-- Event-driven automatic foreground-app mode: a Windows foreground-window event hook detects when Opera GX or GeForce NOW becomes active, applies a workload-specific power profile, then restores the original power plan when you switch away. No polling loop or process scanning.
-- Restore the original power plan and saved visual settings.
+- Event-driven automatic foreground-app mode: a Windows foreground-window event hook detects when Opera GX or GeForce NOW becomes active, applies a workload-specific power profile, then restores the original power plan when you switch away. No polling loop or process scanning. An automatic-session recovery marker survives an unexpected process or system termination; on the next launch, the app restores the original plan only if its own custom plan is still active.
+- Restore the original power plan and saved visual settings. The settings backup is written atomically so an interrupted write does not destroy the previous valid backup.
 
 ### Lightweight system-tray companion
 - Can minimise to the Windows notification area and remain available without an open window.
@@ -76,7 +76,7 @@ dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
 dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-GitHub Actions builds a self-contained Windows x64 executable and publishes both a direct `Tiny10Speeder-EXE` artifact and a `Tiny10Speeder-win-x64` portable ZIP. Download either from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
+GitHub Actions reads the version directly from the project file, builds a self-contained Windows x64 executable and publishes a versioned standalone EXE plus portable ZIP. A workflow-dispatch run or `v*` tag publishes a GitHub Release with both files attached. Download build artifacts from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
 
 ## Safety and engineering principles
 
