@@ -90,9 +90,9 @@ internal sealed class MainForm : Form
         cpuLabel.ForeColor = Color.FromArgb(255, 205, 105);
         cpuLabel.Dock = DockStyle.Fill;
         contextLabel.Dock = DockStyle.Bottom;
-        contextLabel.Height = 26;
+        contextLabel.Height = 44;
         contextLabel.ForeColor = Color.FromArgb(165, 185, 200);
-        contextLabel.Text = "Memory and kernel activity sampling...";
+        contextLabel.Text = "Memory, CPU performance and storage latency sampling...";
         cpuPanel.Controls.Add(contextLabel);
         cpuPanel.Controls.Add(cpuLabel);
         root.Controls.Add(cpuPanel, 0, 1);
