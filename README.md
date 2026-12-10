@@ -23,6 +23,8 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Designed for browser video and cloud gaming workloads such as GeForce NOW.
 - Includes an optional link to the open-source h264ify extension, which can steer YouTube towards H.264 on older graphics hardware.
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
+- Opens Opera GX's inactive-tab snoozing, Battery Saver and background-app settings directly. These use Opera's own Chromium scheduling and tab lifecycle controls instead of a risky external process-priority hack.
+- GX Control remains the browser-native place to inspect and limit CPU/RAM/network use. Avoid a hard CPU cap during video playback or GeForce NOW because it can throttle the foreground workload too.
 - Unsupported hidden settings are skipped safely.
 
 ### Targeted shell recovery
