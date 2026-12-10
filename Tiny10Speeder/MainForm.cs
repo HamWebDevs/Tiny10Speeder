@@ -285,6 +285,14 @@ internal sealed class MainForm : Form
             OpenOperaSettings,
             "Opens Opera GX settings so you can enable graphics acceleration if the installed AMD driver supports it."));
 
+        actions.Controls.Add(MakeButton("Check Opera GPU acceleration", Color.FromArgb(65, 75, 90),
+            () => OpenOperaPage("opera://gpu"),
+            "Opens Opera's GPU feature status and video-decode capability page. Look for Video Decode and the listed video acceleration profiles. This reports capability, not proof that a particular video is using the GPU."));
+
+        actions.Controls.Add(MakeButton("Inspect active video decoder", Color.FromArgb(65, 75, 90),
+            () => OpenOperaPage("opera://media-internals"),
+            "Opens Chromium's media diagnostics. Start or resume a video first, then inspect its player entry for video_codec_name and video_decoder. A GPU/D3D11 decoder indicates a hardware path; a software decoder means the CPU is doing the decode."));
+
         actions.Controls.Add(MakeButton("AMD legacy graphics drivers (official)", Color.FromArgb(65, 75, 90),
             () => OpenSettings("https://www.amd.com/en/support/downloads/drivers.html/processors/a-series/a6-series-apu-for-laptops/a6-4400m-with-radeon-hd-7520g.html"),
             "Official AMD support page for the A6-4400M / Radeon HD 7520G. AMD lists this hardware as legacy; do not install an unrelated newer Radeon package."));
