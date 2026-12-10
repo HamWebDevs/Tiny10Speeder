@@ -102,7 +102,7 @@ internal sealed class CpuDiagnosticsForm : Form
                 if (!first.TryGetValue(pair.Key, out ProcessSample old)) continue;
                 long delta = pair.Value.CpuTicks - old.CpuTicks;
                 if (delta < 0) continue;
-                double seconds = delta / (double)Stopwatch.Frequency;
+                double seconds = delta / (double)TimeSpan.TicksPerSecond;
                 double cpu = elapsed <= 0 ? 0 : seconds / (elapsed * cpuCount) * 100d;
                 if (cpu >= 0.1)
                     rows.Add((pair.Value.Name, pair.Key, cpu, seconds));
@@ -146,7 +146,7 @@ internal sealed class CpuDiagnosticsForm : Form
                 {
                     result[process.Id] = new ProcessSample(
                         process.ProcessName,
-                        process.TotalProcessorTime.Ticks * Stopwatch.Frequency / TimeSpan.TicksPerSecond);
+                        process.TotalProcessorTime.Ticks);
                 }
                 catch
                 {
