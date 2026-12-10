@@ -53,7 +53,7 @@ dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
 dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-GitHub Actions builds a self-contained Windows x64 executable and packages it as a portable ZIP. Download the `Tiny10Speeder-win-x64` artifact from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
+GitHub Actions builds a self-contained Windows x64 executable and publishes both a direct `Tiny10Speeder-EXE` artifact and a `Tiny10Speeder-win-x64` portable ZIP. Download either from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
 
 ## Safety and engineering principles
 
