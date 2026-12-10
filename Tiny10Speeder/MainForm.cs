@@ -262,6 +262,10 @@ internal sealed class MainForm : Form
             OpenOperaSettings,
             "Opens Opera GX settings so you can enable graphics acceleration if the installed AMD driver supports it."));
 
+        actions.Controls.Add(MakeButton("AMD legacy graphics drivers (official)", Color.FromArgb(65, 75, 90),
+            () => OpenSettings("https://www.amd.com/en/support/downloads/drivers.html/processors/a-series/a6-series-apu-for-laptops/a6-4400m-with-radeon-hd-7520g.html"),
+            "Official AMD support page for the A6-4400M / Radeon HD 7520G. AMD lists this hardware as legacy; do not install an unrelated newer Radeon package."));
+
         actions.Controls.Add(MakeButton("YouTube H.264 helper (optional)", Color.FromArgb(65, 75, 90),
             () => OpenSettings("https://chromewebstore.google.com/detail/h264ify/aleakchihdccplidncghkekgioiakgal?hl=en-GB"),
             "Optional extension. Can steer YouTube towards H.264, which this generation of Radeon graphics can decode in hardware when browser and driver support it."));
