@@ -1,55 +1,35 @@
 # Tiny10Speeder
 
-**A practical Windows performance-tuning toolkit for older PCs.**  
-Built for Windows 10 x64 and resource-constrained systems, with reversible power tuning and workload-specific settings for video playback and cloud gaming.
+**A practical Windows performance-tuning toolkit for older PCs.**
 
-[![Build](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20x64-0078D4)
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
-![Status](https://img.shields.io/badge/status-experimental-orange)
+Built for Windows 10 x64 and resource-constrained systems. The focus is reversible Windows configuration, especially video playback and cloud gaming workloads.
 
-> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). It is not yet a stable public release. Changes are being developed against real Windows APIs and should be tested on each machine before relying on them.
-
-## Proof-of-concept interface
-
-![Tiny10Speeder dashboard concept](docs/images/tiny10speeder-dashboard-poc.svg)
-
-*This is a designed UI concept to communicate the intended experience, not a screenshot captured from a running executable. The live WinForms interface is still evolving.*
+> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). The project is not yet a stable public release. Unsupported settings are skipped and original power settings are preserved for restoration.
 
 ## Core tuning features
 
-### 1. Hardware-aware power engine
+### Hardware-aware power engine
 - Creates a separate Tiny10Speeder power plan and preserves the original active plan.
 - Configures processor minimum/maximum state, energy performance preference (EPP), boost mode and core parking where exposed by CPU/firmware.
 - Balanced, efficiency and maximum-responsiveness profiles.
-- Detects battery operation and adapts profile recommendations.
-- Unsupported settings are skipped rather than assumed to exist.
+- Unsupported CPU controls are skipped rather than assumed to exist.
 
-### 4. Windows internals
-- Live sampling of processor DPC time, interrupt time, processor queue length and context switches per second where Windows performance counters are available.\n- Reads CPU performance/utility counters and physical-disk transfer latency/queue depth when the Windows image exposes them. This helps separate CPU scheduling pressure from a storage bottleneck.
-- Per-process CPU sampling and optional Windows process power throttling (EcoQoS-style execution-speed policy).
-- Uses these signals to distinguish ordinary application CPU use from kernel/driver-side activity.
-- Missing counters are treated as unavailable, not as zero activity.
+### Video playback and cloud-streaming profile
+- Uses Windows multimedia power-plan settings to favour video playback performance and quality.
+- Sets the wireless adapter to maximum performance while plugged in, when the driver exposes the setting.
+- Leaves the battery wireless power policy unchanged.
+- Designed for browser video and cloud gaming workloads such as GeForce NOW.
+- Unsupported hidden settings are skipped safely.
 
-### 5. Adaptive optimisation
-- A live governor combines hardware capability, power state and memory pressure.
-- Stability window reduces profile flapping.
-- Every tuning action is explicit or enabled by the user; no background service is installed.
-- Core optimisation remains local and offline. No cloud AI dependency is required.
-
-## Additional optimisation tools
-
-- **Reversible startup manager:** view current-user Run / RunOnce entries and Startup-folder shortcuts. Disable selected entries with a local backup and restore them later. It deliberately does not modify machine-wide startup keys.
-- **Service startup advisor:** read-only inventory of automatic services, current state and likely third-party service paths. It does not disable services because dependencies and trigger-start behaviour matter.
-- **Native storage maintenance:** launches Windows `defrag /O` for the system drive, allowing Windows to select the correct SSD or HDD maintenance operation. Administrator approval is requested by Windows.
-- **Repeatable CPU / memory benchmark:** short prime-throughput and memory-copy tests establish a local baseline and compare later runs. Results are synthetic and must be repeated under similar power, thermal and background-load conditions.
-
-## Existing Windows controls
+### Practical Windows controls
+- Reversible current-user startup manager for Run / RunOnce entries and Startup-folder shortcuts.
+- Native Windows drive optimisation using `defrag /O`, allowing Windows to choose the correct SSD or HDD operation.
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
+- Open Windows graphics settings, Game Mode settings and Opera GX system settings.
 - Restore the original power plan and saved visual settings.
-- Open Windows Startup Apps, Task Manager and Opera GX system settings.
-- The main interface is a direct tuning control panel. It does not run a background CPU monitor, process monitor, adaptive governor or diagnostic report exporter.
+
+The main interface is a direct tuning control panel. It does not run a background CPU monitor, process monitor, adaptive governor, benchmark suite or diagnostic report exporter.
 
 ## Build
 
@@ -66,21 +46,18 @@ dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self
 GitHub Actions builds a self-contained Windows x64 executable and packages it as a portable ZIP. Download the `Tiny10Speeder-win-x64` artifact from the latest successful [Actions run](https://github.com/HamWebDevs/Tiny10Speeder/actions).
 
 ## Safety and engineering principles
+
 1. Preserve original settings and provide a restore path.
-2. Never disable Defender, firewall, updates or other security protections.
+2. Never disable Defender, firewall, Windows Update or other security protections.
 3. Never mass-disable Windows services or apply unexplained registry folklore.
-4. Prefer documented Windows APIs and detect unsupported hardware/OS capabilities.
-5. Do not promise a speed increase without repeatable measurements.
+4. Prefer documented Windows power settings and detect unsupported capabilities.
+5. Do not promise a speed increase without repeatable real-world testing.
 6. Aggressive CPU profiles can increase heat, fan noise and battery drain.
 7. No kernel patching, boot-file modification, microcode changes or driver binary modification.
 
-## Repository topics / discoverability
-Suggested GitHub topics: `windows-optimization`, `windows-10`, `tiny10`, `system-optimization`, `performance-tuning`, `cpu-tuning`, `power-management`, `memory-management`, `windows-internals`, `winforms`, `dotnet`, `csharp`.
-
 ## Roadmap
-- Safe reversible startup application manager.
-- Service dependency and trigger-start awareness (recommendations first, never blind disabling).
-- Storage maintenance selected by SSD/HDD type and Windows-supported maintenance APIs.
-- Better sensor support for thermal and throttling-aware decisions.
-- Repeatable one-variable performance experiments with rollback on regressions.
-- More reversible, workload-specific Windows settings for browsers, video decoding and cloud streaming.
+
+- More reversible, workload-specific Windows settings for browsers and video decoding.
+- Better handling of per-app graphics preferences on systems with multiple GPUs.
+- More targeted network-adapter options with clear AC/battery trade-offs.
+- A cleaner guided interface with explanations before applying changes.
