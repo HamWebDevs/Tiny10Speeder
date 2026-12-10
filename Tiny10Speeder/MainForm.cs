@@ -16,11 +16,17 @@ internal sealed class MainForm : Form
     private bool allowExit;
     private readonly bool startHidden;
     private readonly bool applyStreamingOnStart;
+    private readonly bool autoStreamingOnStart;
+    private StreamingSessionMonitor? streamingMonitor;
+    private bool autoStreamingEnabled;
+    private bool streamingProfileActive;
+    private Button autoStreamingButton = null!;
 
-    public MainForm(bool startInBackground = false, bool applyStreamingAtStartup = false)
+    public MainForm(bool startInBackground = false, bool applyStreamingAtStartup = false, bool enableAutoStreaming = false)
     {
         startHidden = startInBackground;
         applyStreamingOnStart = applyStreamingAtStartup;
+        autoStreamingOnStart = enableAutoStreaming;
 
         Text = "Tiny10Speeder";
         Width = 900;
@@ -53,9 +59,12 @@ internal sealed class MainForm : Form
 
     private void HandleFirstShow(object? sender, EventArgs e)
     {
+        if (autoStreamingOnStart)
+            SetAutomaticStreaming(true, persist: false);
+
         if (startHidden)
         {
-            if (applyStreamingOnStart)
+            if (applyStreamingOnStart && !autoStreamingOnStart)
             {
                 try { SetStatus(optimizer.ApplyStreamingProfile()); }
                 catch (Exception ex) { SetStatus("Background startup could not apply the profile: " + ex.Message); }
@@ -78,6 +87,15 @@ internal sealed class MainForm : Form
             return;
         }
 
+        autoStreamingEnabled = false;
+        streamingMonitor?.Dispose();
+        streamingMonitor = null;
+        if (streamingProfileActive)
+        {
+            try { optimizer.RestoreOriginalPowerPlanOnly(); }
+            catch { /* Do not block application exit if Windows refuses a plan switch. */ }
+            streamingProfileActive = false;
+        }
         trayIcon.Visible = false;
         trayIcon.Dispose();
         trayMenu.Dispose();
@@ -255,6 +273,108 @@ internal sealed class MainForm : Form
         root.Controls.Add(statusLabel, 0, 3);
     }
 
+    private void SetAutomaticStreaming(bool enabled, bool persist)
+    {
+        if (enabled == autoStreamingEnabled)
+            return;
+
+        if (enabled)
+        {
+            autoStreamingEnabled = true;
+            streamingMonitor = new StreamingSessionMonitor(active =>
+            {
+                if (!IsDisposed && IsHandleCreated)
+                {
+                    try
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            if (autoStreamingEnabled)
+                                HandleStreamingSession(active);
+                        }));
+                    }
+                    catch { /* The form may be closing while Windows dispatches an event. */ }
+                }
+            });
+
+            try
+            {
+                streamingMonitor.Start();
+                SetStatus("Automatic streaming detection is active. No polling loop is running.");
+            }
+            catch (Exception ex)
+            {
+                streamingMonitor.Dispose();
+                streamingMonitor = null;
+                autoStreamingEnabled = false;
+                SetStatus("Could not enable automatic streaming detection: " + ex.Message);
+            }
+        }
+        else
+        {
+            autoStreamingEnabled = false;
+            streamingMonitor?.Dispose();
+            streamingMonitor = null;
+            if (streamingProfileActive)
+            {
+                try { SetStatus(optimizer.RestoreOriginalPowerPlanOnly()); }
+                catch (Exception ex) { SetStatus("Could not restore the original power plan: " + ex.Message); }
+                streamingProfileActive = false;
+            }
+            else
+            {
+                SetStatus("Automatic streaming detection disabled.");
+            }
+        }
+
+        RefreshStartupButton();
+        if (persist)
+            UpdateStartupCommandIfEnabled();
+    }
+
+    private void HandleStreamingSession(bool active)
+    {
+        if (active == streamingProfileActive)
+            return;
+
+        try
+        {
+            if (active)
+            {
+                SetStatus(optimizer.ApplyStreamingProfile());
+                streamingProfileActive = true;
+                trayIcon.ShowBalloonTip(1600, "Tiny10Speeder",
+                    "Streaming performance profile enabled.", ToolTipIcon.Info);
+            }
+            else
+            {
+                SetStatus(optimizer.RestoreOriginalPowerPlanOnly());
+                streamingProfileActive = false;
+                trayIcon.ShowBalloonTip(1200, "Tiny10Speeder",
+                    "Original power plan restored.", ToolTipIcon.Info);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Automatic profile switch failed: " + ex.Message);
+            streamingProfileActive = false;
+        }
+    }
+
+    private void UpdateStartupCommandIfEnabled()
+    {
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
+        if (key?.GetValue(StartupValueName) is null)
+            return;
+
+        string? executable = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
+            return;
+
+        string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
+        key.SetValue(StartupValueName, $"\\\"{executable}\\\" --background{arguments}", RegistryValueKind.String);
+    }
+
     private void ToggleStartup()
     {
         using RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKeyPath)!;
@@ -291,6 +411,15 @@ internal sealed class MainForm : Form
         startupButton.BackColor = enabled
             ? Color.FromArgb(105, 75, 65)
             : Color.FromArgb(55, 105, 115);
+        if (autoStreamingButton is not null)
+        {
+            autoStreamingButton.Text = autoStreamingEnabled
+                ? "Automatic streaming detection: ON"
+                : "Automatic streaming detection: OFF";
+            autoStreamingButton.BackColor = autoStreamingEnabled
+                ? Color.FromArgb(30, 125, 95)
+                : Color.FromArgb(65, 95, 125);
+        }
     }
 
     private Button MakeButton(string text, Color color, Action action, string? description = null)
