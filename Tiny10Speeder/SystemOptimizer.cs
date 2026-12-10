@@ -112,7 +112,7 @@ internal sealed class SystemOptimizer
         }
 
         string plan = backup.CustomPowerScheme!;
-        RunPowerCfg("/changename", plan, "Tiny10Speeder CPU Profile",
+        RunPowerCfg("/changename", plan, "Tiny10Speeder Custom Profile",
             "Created by Tiny10Speeder. Original plan is preserved.");
         return plan;
     }
