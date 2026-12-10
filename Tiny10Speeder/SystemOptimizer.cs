@@ -13,6 +13,11 @@ internal sealed class SystemOptimizer
     private const string CoreParkingMin = "0cc5b647-c1df-4637-891a-dec35c318583";
     private const string EnergyPreference = "36687f9e-e3a5-4dbf-b1dc-15eb381c6863";
     private const string ProcessorBoostMode = "be337238-0d82-4146-a960-4f3749d470c7";
+    private const string MultimediaGroup = "9596fb26-9850-41fd-ac3e-f7c3c00afd4b";
+    private const string VideoPlaybackQualityBias = "10778347-1370-4ee0-8bbd-33bdacaade49";
+    private const string WhenPlayingVideo = "34c7b99f-9a6d-4b3c-8dc7-b6693b78cef4";
+    private const string WirelessAdapterGroup = "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1";
+    private const string WirelessPowerSavingMode = "12bbebe6-58d6-4636-95bb-3217ef867c1a";
     private const string VisualPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects";
     private const string PersonalizePath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
@@ -131,6 +136,42 @@ internal sealed class SystemOptimizer
         backup.OriginalPowerScheme = ExtractGuid(
             RunPowerCfg("/getactivescheme"));
         SaveBackup();
+    }
+
+    public string ApplyStreamingProfile()
+    {
+        string plan = GetOrCreateCustomPlan();
+        int applied = 0;
+
+        // Prefer smooth playback and video quality on both AC and battery.
+        if (TrySetPowerValue(plan, "/setacvalueindex", MultimediaGroup, VideoPlaybackQualityBias, 1)) applied++;
+        if (TrySetPowerValue(plan, "/setdcvalueindex", MultimediaGroup, VideoPlaybackQualityBias, 1)) applied++;
+        if (TrySetPowerValue(plan, "/setacvalueindex", MultimediaGroup, WhenPlayingVideo, 0)) applied++;
+        if (TrySetPowerValue(plan, "/setdcvalueindex", MultimediaGroup, WhenPlayingVideo, 0)) applied++;
+
+        // On mains power, avoid Wi-Fi adapter power-saving transitions during cloud streaming.
+        // Battery policy is deliberately left as copied from the user's original plan.
+        if (TrySetPowerValue(plan, "/setacvalueindex", WirelessAdapterGroup, WirelessPowerSavingMode, 0))
+            applied++;
+
+        RunPowerCfg("/setactive", plan);
+        return applied == 5
+            ? "Streaming profile applied: Windows now favours video playback quality and performance, and Wi-Fi power saving is disabled while plugged in. Battery Wi-Fi policy is unchanged."
+            : $"Streaming profile applied with {applied}/5 supported settings. Unsupported or hidden controls were left unchanged. Battery Wi-Fi policy is unchanged.";
+    }
+
+    private bool TrySetPowerValue(string plan, string mode, string subgroup, string setting, int value)
+    {
+        try
+        {
+            RunPowerCfg(mode, plan, subgroup, setting, value.ToString());
+            return true;
+        }
+        catch
+        {
+            // Some Tiny10 images and wireless drivers do not expose every optional setting.
+            return false;
+        }
     }
 
     public string ApplyVisualOptimisations()
