@@ -41,6 +41,10 @@ internal sealed class StreamingSessionMonitor : IDisposable
         if (hook == IntPtr.Zero)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),
                 "Windows could not register the foreground-window event hook.");
+
+        IntPtr foreground = GetForegroundWindow();
+        if (foreground != IntPtr.Zero)
+            OnForegroundChanged(hook, EventSystemForeground, foreground, 0, 0, 0, 0);
     }
 
     public void Stop()
@@ -104,6 +108,9 @@ internal sealed class StreamingSessionMonitor : IDisposable
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
