@@ -369,7 +369,7 @@ internal sealed class MainForm : Form
             return;
 
         string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
-        key.SetValue(StartupValueName, $"\\\"{executable}\\\" --background{arguments}", RegistryValueKind.String);
+            key.SetValue(StartupValueName, $"\"{executable}\" --background{arguments}", RegistryValueKind.String);
     }
 
     private void ToggleStartup()
@@ -392,7 +392,7 @@ internal sealed class MainForm : Form
             }
 
             string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
-            key.SetValue(StartupValueName, $"\\"{executable}\\" --background{arguments}", RegistryValueKind.String);
+            key.SetValue(StartupValueName, $"\"{executable}\" --background{arguments}", RegistryValueKind.String);
             SetStatus(autoStreamingEnabled
                 ? "Background startup enabled with automatic streaming detection."
                 : "Background startup enabled. Tiny10Speeder will start quietly in the tray.");
