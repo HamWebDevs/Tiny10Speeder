@@ -29,6 +29,13 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - GX Control remains the browser-native place to inspect and limit CPU/RAM/network use. Avoid a hard CPU cap during video playback or GeForce NOW because it can throttle the foreground workload too.
 - Unsupported hidden settings are skipped safely.
 
+### Legacy Video Compatibility Engine
+- Adds an on-demand compatibility window that identifies the installed graphics adapter through Windows CIM/WMI and matches only known hardware profiles. It performs no background polling and sends no hardware information anywhere.
+- Includes a specific AMD A6-4400M / Radeon HD 7520G profile: H.264/AVC is the preferred browser target; the older UVD generation also supports legacy VC-1 and MPEG-2 decode. VP9, AV1 and HEVC are not fixed-function decode formats for this GPU and can fall back to CPU decoding.
+- Offers a direct link to Enhanced h264ify, which can steer YouTube away from VP8/VP9/AV1 and towards H.264. This affects YouTube only, requires the user to install/configure the extension, and can reduce available resolutions on some videos.
+- Opens Opera GPU capabilities and media internals for verification. A YouTube `avc1` codec label confirms H.264 delivery; the active decoder entry is needed to tell whether the GPU or CPU performs decoding.
+- Does not modify browser flags, install codecs or drivers, patch AMD binaries, bypass DRM, or intercept protected streams. Unknown GPUs receive generic guidance rather than guessed codec claims.
+
 ### Targeted shell recovery
 - Can restart only the Windows Start menu host when it becomes stuck or sluggish. Windows recreates it on next use; Explorer and open File Explorer windows are not terminated.
 - This is a recovery action, not a claim that restarting the shell permanently fixes a slow Start menu. Persistent delay can still come from system-wide CPU contention, storage latency or a damaged Windows image.
@@ -84,5 +91,5 @@ GitHub Actions builds a self-contained Windows x64 executable and publishes both
 - Validate foreground session detection and power-plan restoration on real hardware.
 - Add capability-aware browser process controls only where they can be proven safe and reversible.
 - Improve shell recovery and responsiveness without disabling Windows search, indexing or shell components.
-- Validate browser hardware decoding on the target laptop and document safe codec choices for supported sites.
+- Validate the legacy video compatibility profile and actual hardware decode path on the target laptop.
 - Continue testing memory and network policies against real hardware rather than applying generic registry bundles.
