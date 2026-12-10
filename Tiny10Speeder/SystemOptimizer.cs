@@ -200,11 +200,16 @@ internal sealed class SystemOptimizer
 
     public string RestoreOriginalPowerPlanOnly()
     {
-        if (string.IsNullOrWhiteSpace(backup.OriginalPowerScheme))
-            return "No original power plan was captured; nothing was changed.";
+        if (string.IsNullOrWhiteSpace(backup.OriginalPowerScheme) ||
+            string.IsNullOrWhiteSpace(backup.CustomPowerScheme))
+            return "No Tiny10Speeder session plan was captured; nothing was changed.";
+
         string active = ExtractGuid(RunPowerCfg("/getactivescheme"));
+        if (!string.Equals(active, backup.CustomPowerScheme, StringComparison.OrdinalIgnoreCase))
+            return "The active power plan was changed outside Tiny10Speeder; it was left untouched.";
         if (string.Equals(active, backup.OriginalPowerScheme, StringComparison.OrdinalIgnoreCase))
             return "Original power plan is already active.";
+
         RunPowerCfg("/setactive", backup.OriginalPowerScheme);
         return "Original power plan restored after the streaming session.";
     }
