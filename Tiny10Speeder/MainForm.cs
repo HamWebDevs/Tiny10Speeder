@@ -12,7 +12,7 @@ internal sealed class MainForm : Form
     private readonly Label statusLabel = new();
     private readonly NotifyIcon trayIcon;
     private readonly ContextMenuStrip trayMenu = new();
-    private readonly Button startupButton;
+    private Button startupButton = null!;
     private bool allowExit;
     private readonly bool startHidden;
     private readonly bool applyStreamingOnStart;
