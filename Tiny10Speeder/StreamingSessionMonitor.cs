@@ -8,7 +8,6 @@ internal sealed class StreamingSessionMonitor : IDisposable
 {
     private const uint EventSystemForeground = 0x0003;
     private const uint WineventOutOfContext = 0x0000;
-    private const uint WineventSkipOwnProcess = 0x0002;
 
     private readonly Action<bool> onSessionChanged;
     private readonly WinEventDelegate callback;
@@ -37,7 +36,7 @@ internal sealed class StreamingSessionMonitor : IDisposable
         if (hook != IntPtr.Zero) return;
 
         hook = SetWinEventHook(EventSystemForeground, EventSystemForeground, IntPtr.Zero,
-            callback, 0, 0, WineventOutOfContext | WineventSkipOwnProcess);
+            callback, 0, 0, WineventOutOfContext);
 
         if (hook == IntPtr.Zero)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),
