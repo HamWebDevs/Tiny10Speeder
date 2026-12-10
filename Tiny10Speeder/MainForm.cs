@@ -171,6 +171,14 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 115, 85),
             () => SetStatus(optimizer.ApplySmartProfile())));
 
+        actions.Controls.Add(MakeButton("CPU forensics (find the 80%)", Color.FromArgb(115, 75, 125),
+            () =>
+            {
+                using var diagnostics = new CpuDiagnosticsForm();
+                diagnostics.ShowDialog(this);
+            },
+            "Takes a two-second sample of total CPU, user/kernel time and per-process CPU use. No continuous polling."));
+
         actions.Controls.Add(MakeButton("Balanced CPU profile", Color.FromArgb(45, 105, 80),
             () => SetStatus(optimizer.ApplyCpuProfile(false))));
 
