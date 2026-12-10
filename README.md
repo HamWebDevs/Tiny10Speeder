@@ -31,7 +31,12 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Open Windows graphics settings, Game Mode settings and Opera GX system settings.
 - Restore the original power plan and saved visual settings.
 
-The main interface is a direct tuning control panel. It does not run a background CPU monitor, process monitor, adaptive governor, benchmark suite or diagnostic report exporter.
+### Lightweight system-tray companion
+- Can minimise to the Windows notification area and remain available without an open window.
+- Optional current-user startup entry launches it hidden and applies the Streaming / GeForce NOW power profile once at sign-in.
+- Tray menu provides quick access to the main window, the streaming profile and Exit.
+- No polling loop, CPU monitor, process monitor, adaptive governor, benchmark suite or diagnostic report exporter. The tray process stays idle until you choose an action.
+- Runs as the signed-in user by default; administrator approval is requested only by individual operations that need it.
 
 ## Build
 
