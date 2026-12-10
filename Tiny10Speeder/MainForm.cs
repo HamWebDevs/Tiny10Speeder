@@ -241,6 +241,17 @@ internal sealed class MainForm : Form
                     SetStatus($"Removed {optimizer.CleanOldTemporaryFiles(7)} temporary files.");
             }));
 
+        actions.Controls.Add(MakeButton("Restore Windows-managed pagefile", Color.FromArgb(90, 95, 65),
+            () =>
+            {
+                var answer = MessageBox.Show(
+                    "Restore Windows automatic pagefile management? This requires administrator approval and a Windows restart. It does not set an arbitrary fixed size.",
+                    "Confirm virtual memory change", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (answer == DialogResult.Yes)
+                    SetStatus(WindowsMemoryMaintenance.RestoreSystemManagedPagefile());
+            },
+            "Useful if virtual memory was disabled or manually capped. Windows will manage pagefile sizing again."));
+
         actions.Controls.Add(MakeButton("Open Windows graphics settings", Color.FromArgb(65, 75, 90),
             () => OpenSettings("ms-settings:display-advancedgraphics")));
 
