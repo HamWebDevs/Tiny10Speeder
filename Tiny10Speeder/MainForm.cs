@@ -279,6 +279,11 @@ internal sealed class MainForm : Form
 
         if (enabled)
         {
+            // Recover the original plan if a previous run ended while a streaming profile was active.
+            // The optimiser only restores when its own custom plan is currently active.
+            try { optimizer.RestoreOriginalPowerPlanOnly(); }
+            catch { /* Keep the companion available even if power-plan recovery is unavailable. */ }
+
             autoStreamingEnabled = true;
             streamingMonitor = new StreamingSessionMonitor(active =>
             {
