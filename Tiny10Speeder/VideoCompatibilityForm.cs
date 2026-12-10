@@ -159,13 +159,13 @@ internal sealed class VideoCompatibilityForm : Form
             if (process is null)
                 return null;
 
-            string output = process.StandardOutput.ReadToEnd();
             if (!process.WaitForExit(4000))
             {
                 process.Kill(entireProcessTree: true);
                 return null;
             }
 
+            string output = process.StandardOutput.ReadToEnd();
             return string.IsNullOrWhiteSpace(output) ? null : output.Trim();
         }
         catch
