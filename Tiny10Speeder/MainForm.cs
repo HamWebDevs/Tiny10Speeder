@@ -269,6 +269,18 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Open Windows Game Mode settings", Color.FromArgb(65, 75, 90),
             () => OpenSettings("ms-settings:gaming-gamemode")));
 
+        actions.Controls.Add(MakeButton("Opera GX background-tab sleep", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://settings/userInterface"),
+            "Opens Opera GX's interface settings. Check that Snooze inactive tabs to save memory is enabled, including the option to snooze tabs when system memory is high."));
+
+        actions.Controls.Add(MakeButton("Opera GX Battery Saver", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://settings/batterySaver"),
+            "Opera's built-in background activity reduction: timer rescheduling, fewer background animations and reduced background-tab work."));
+
+        actions.Controls.Add(MakeButton("Opera GX background apps", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://settings/system"),
+            "Review background-app behaviour after closing Opera. This does not disable background tabs while the browser is open."));
+
         actions.Controls.Add(MakeButton("Opera GX video acceleration settings", Color.FromArgb(65, 75, 90),
             OpenOperaSettings,
             "Opens Opera GX settings so you can enable graphics acceleration if the installed AMD driver supports it."));
@@ -489,7 +501,9 @@ internal sealed class MainForm : Form
         Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
     }
 
-    private void OpenOperaSettings()
+    private void OpenOperaSettings() => OpenOperaPage("opera://settings/system");
+
+    private void OpenOperaPage(string page)
     {
         string[] paths =
         {
@@ -510,10 +524,10 @@ internal sealed class MainForm : Form
 
         Process.Start(new ProcessStartInfo(opera)
         {
-            ArgumentList = { "opera://settings/system" },
+            ArgumentList = { page },
             UseShellExecute = false
         });
-        SetStatus("Opened Opera GX system settings.");
+        SetStatus("Opened Opera GX: " + page);
     }
 
     private void SetStatus(string text)
