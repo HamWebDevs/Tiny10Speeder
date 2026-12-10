@@ -31,13 +31,13 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
 - Open Windows graphics settings, Game Mode settings and Opera GX system settings.
-- Event-driven automatic streaming mode: a Windows foreground-window event hook detects when Opera GX or GeForce NOW becomes active, applies a workload-specific power profile, then restores the original power plan when you switch away. No polling loop or process scanning.
+- Event-driven automatic foreground-app mode: a Windows foreground-window event hook detects when Opera GX or GeForce NOW becomes active, applies a workload-specific power profile, then restores the original power plan when you switch away. No polling loop or process scanning.
 - Restore the original power plan and saved visual settings.
 
 ### Lightweight system-tray companion
 - Can minimise to the Windows notification area and remain available without an open window.
-- Optional current-user startup entry launches it hidden. If automatic streaming mode is enabled, it detects Opera GX / GeForce NOW foreground sessions and switches profiles only while they are active.
-- Tray menu provides quick access to the main window, the streaming profile, automatic detection toggle and Exit.
+- Optional current-user startup entry launches it hidden. If automatic foreground-app mode is enabled, it detects Opera GX / GeForce NOW foreground sessions and switches profiles only while they are active.
+- Tray menu provides quick access to the main window, the streaming profile, automatic Opera / GeForce NOW toggle and Exit.
 - No polling loop, CPU monitor, process monitor, benchmark suite or report exporter. Foreground detection is event-driven and the tray process otherwise stays idle.
 - Runs as the signed-in user by default; administrator approval is requested only by individual operations that need it.
 
