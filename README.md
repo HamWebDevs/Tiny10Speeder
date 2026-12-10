@@ -49,6 +49,13 @@ Built for Windows 10 x64, older PCs and resource-constrained systems, with rever
 - Every tuning action is explicit or enabled by the user; no background service is installed.
 - Core optimisation remains local and offline. No cloud AI dependency is required.
 
+## Additional optimisation tools
+
+- **Reversible startup manager:** view current-user Run / RunOnce entries and Startup-folder shortcuts. Disable selected entries with a local backup and restore them later. It deliberately does not modify machine-wide startup keys.
+- **Service startup advisor:** read-only inventory of automatic services, current state and likely third-party service paths. It does not disable services because dependencies and trigger-start behaviour matter.
+- **Native storage maintenance:** launches Windows `defrag /O` for the system drive, allowing Windows to select the correct SSD or HDD maintenance operation. Administrator approval is requested by Windows.
+- **Repeatable CPU / memory benchmark:** short prime-throughput and memory-copy tests establish a local baseline and compare later runs. Results are synthetic and must be repeated under similar power, thermal and background-load conditions.
+
 ## Existing Windows controls
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
