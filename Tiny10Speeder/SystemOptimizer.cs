@@ -214,6 +214,25 @@ internal sealed class SystemOptimizer
         return "Original power plan restored after the streaming session.";
     }
 
+    public string? RecoverInterruptedAutomaticStreamingSession()
+    {
+        if (!backup.AutomaticStreamingSessionActive)
+            return null;
+
+        // RestoreOriginalPowerPlanOnly verifies that our own custom plan is still active.
+        // If the user selected another plan after the crash, it is deliberately left alone.
+        string result = RestoreOriginalPowerPlanOnly();
+        backup.AutomaticStreamingSessionActive = false;
+        SaveBackup();
+        return "Recovered an interrupted automatic streaming session. " + result;
+    }
+
+    public void MarkAutomaticStreamingSession(bool active)
+    {
+        backup.AutomaticStreamingSessionActive = active;
+        SaveBackup();
+    }
+
     public string ApplyVisualOptimisations()
     {
         SaveRegistryBackupIfNeeded();
@@ -374,14 +393,32 @@ internal sealed class SystemOptimizer
 
     private void SaveBackup()
     {
-        File.WriteAllText(BackupPath,
-            JsonSerializer.Serialize(backup, new JsonSerializerOptions { WriteIndented = true }));
+        Directory.CreateDirectory(dataDir);
+        string temporaryPath = BackupPath + ".tmp";
+        string json = JsonSerializer.Serialize(backup,
+            new JsonSerializerOptions { WriteIndented = true });
+
+        try
+        {
+            File.WriteAllText(temporaryPath, json);
+            File.Move(temporaryPath, BackupPath, true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
+            catch { /* A stale temporary backup is harmless; the previous backup remains intact. */ }
+        }
     }
 
     private sealed class SettingsBackup
     {
         public string? OriginalPowerScheme { get; set; }
         public string? CustomPowerScheme { get; set; }
+        public bool AutomaticStreamingSessionActive { get; set; }
         public bool RegistryCaptured { get; set; }
         public int? VisualFx { get; set; }
         public int? Transparency { get; set; }
