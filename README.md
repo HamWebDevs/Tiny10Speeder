@@ -24,6 +24,8 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Includes an optional link to the open-source h264ify extension, which can steer YouTube towards H.264 on older graphics hardware.
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
 - Opens Opera GX's inactive-tab snoozing, Battery Saver and background-app settings directly. These use Opera's own Chromium scheduling and tab lifecycle controls instead of a risky external process-priority hack.
+- Adds direct shortcuts to `opera://gpu` and `opera://media-internals`. The first shows whether Video Decode is available; the second shows the decoder selected for an active video, helping distinguish GPU decoding from CPU software decoding.
+- Decoder inspection is on-demand only. Tiny10Speeder does not scrape browser internals, collect browsing data or run a background media monitor.
 - GX Control remains the browser-native place to inspect and limit CPU/RAM/network use. Avoid a hard CPU cap during video playback or GeForce NOW because it can throttle the foreground workload too.
 - Unsupported hidden settings are skipped safely.
 
@@ -82,5 +84,5 @@ GitHub Actions builds a self-contained Windows x64 executable and publishes both
 - Validate foreground session detection and power-plan restoration on real hardware.
 - Add capability-aware browser process controls only where they can be proven safe and reversible.
 - Improve shell recovery and responsiveness without disabling Windows search, indexing or shell components.
-- Add clearer verification of browser hardware decoding without a permanent monitoring loop.
+- Validate browser hardware decoding on the target laptop and document safe codec choices for supported sites.
 - Continue testing memory and network policies against real hardware rather than applying generic registry bundles.
