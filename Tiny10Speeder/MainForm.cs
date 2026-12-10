@@ -252,6 +252,17 @@ internal sealed class MainForm : Form
             },
             "Useful if virtual memory was disabled or manually capped. Windows will manage pagefile sizing again."));
 
+        actions.Controls.Add(MakeButton("Refresh Windows Start menu", Color.FromArgb(65, 75, 90),
+            () =>
+            {
+                var answer = MessageBox.Show(
+                    "Restart only the Windows Start menu host? The Start menu may close briefly and Windows will relaunch it the next time you open Start.",
+                    "Refresh Start menu", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (answer == DialogResult.Yes)
+                    SetStatus(ShellMaintenance.RefreshStartMenuHost());
+            },
+            "A targeted recovery for a stuck or sluggish Start menu host. It does not restart Explorer or close File Explorer windows."));
+
         actions.Controls.Add(MakeButton("Open Windows graphics settings", Color.FromArgb(65, 75, 90),
             () => OpenSettings("ms-settings:display-advancedgraphics")));
 
