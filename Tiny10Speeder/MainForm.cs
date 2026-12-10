@@ -21,6 +21,9 @@ internal sealed class MainForm : Form
     private StreamingSessionMonitor? streamingMonitor;
     private bool autoStreamingEnabled;
     private bool streamingProfileActive;
+    private MemoryPressureMonitor? memoryPressureMonitor;
+    private bool memoryGuardEnabled;
+    private Button memoryGuardButton = null!;
     private Button autoStreamingButton = null!;
 
     public MainForm(bool startInBackground = false, bool applyStreamingAtStartup = false, bool enableAutoStreaming = false)
@@ -42,6 +45,8 @@ internal sealed class MainForm : Form
         trayMenu.Items.Add("Apply Streaming / GeForce NOW mode", null, (_, _) => RunBackgroundAction());
         trayMenu.Items.Add("Toggle automatic Opera / GeForce NOW mode", null,
             (_, _) => SetAutomaticStreaming(!autoStreamingEnabled, persist: true));
+        trayMenu.Items.Add("Toggle adaptive memory guard", null,
+            (_, _) => SetMemoryGuard(!memoryGuardEnabled));
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("Exit Tiny10Speeder", null, (_, _) => ExitApplication());
 
@@ -73,6 +78,8 @@ internal sealed class MainForm : Form
             SetStatus("Interrupted streaming-session recovery will retry on the next launch: " + ex.Message);
         }
 
+        SetMemoryGuard(true);
+
         if (autoStreamingOnStart)
             SetAutomaticStreaming(true, persist: false);
 
@@ -102,6 +109,9 @@ internal sealed class MainForm : Form
         }
 
         autoStreamingEnabled = false;
+        memoryGuardEnabled = false;
+        memoryPressureMonitor?.Dispose();
+        memoryPressureMonitor = null;
         streamingMonitor?.Dispose();
         streamingMonitor = null;
         if (streamingProfileActive)
@@ -212,6 +222,15 @@ internal sealed class MainForm : Form
             () => SetAutomaticStreaming(!autoStreamingEnabled, persist: true),
             "Event-driven. Automatically applies the streaming profile only while Opera GX or GeForce NOW is the foreground app, then restores your original power plan when you leave.");
         actions.Controls.Add(autoStreamingButton);
+
+        memoryGuardButton = MakeButton("Adaptive memory guard: ON", Color.FromArgb(30, 125, 95),
+            () => SetMemoryGuard(!memoryGuardEnabled),
+            "Listens for Windows low/high physical-memory notifications. It does not poll, kill processes or force-close tabs.");
+        actions.Controls.Add(memoryGuardButton);
+
+        actions.Controls.Add(MakeButton("Open Opera tab memory controls", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://discards"),
+            "Review inactive tabs and selectively discard one if appropriate. Avoid active media, uploads, calls and unsaved work."));
 
         actions.Controls.Add(MakeButton("Balanced CPU profile", Color.FromArgb(45, 105, 80),
             () => SetStatus(optimizer.ApplyCpuProfile(false))));
@@ -470,6 +489,90 @@ internal sealed class MainForm : Form
         }
     }
 
+    private void SetMemoryGuard(bool enabled)
+    {
+        if (enabled == memoryGuardEnabled && (enabled == (memoryPressureMonitor is not null)))
+            return;
+
+        if (!enabled)
+        {
+            memoryPressureMonitor?.Dispose();
+            memoryPressureMonitor = null;
+            memoryGuardEnabled = false;
+            if (memoryGuardButton is not null)
+            {
+                memoryGuardButton.Text = "Adaptive memory guard: OFF";
+                memoryGuardButton.BackColor = Color.FromArgb(65, 95, 125);
+            }
+            SetStatus("Adaptive memory guard disabled.");
+            return;
+        }
+
+        try
+        {
+            memoryPressureMonitor?.Dispose();
+            memoryPressureMonitor = new MemoryPressureMonitor(
+                (low, snapshot) =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try { BeginInvoke(new Action(() => HandleMemoryPressureChanged(low, snapshot))); }
+                    catch { /* Ignore window shutdown races. */ }
+                },
+                error =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try { BeginInvoke(new Action(() => HandleMemoryGuardError(error))); }
+                    catch { /* Ignore window shutdown races. */ }
+                });
+            memoryPressureMonitor.Start();
+            memoryGuardEnabled = true;
+            if (memoryGuardButton is not null)
+            {
+                memoryGuardButton.Text = "Adaptive memory guard: ON";
+                memoryGuardButton.BackColor = Color.FromArgb(30, 125, 95);
+            }
+            SetStatus("Adaptive memory guard active. Waiting on Windows notifications without polling.");
+        }
+        catch (Exception ex)
+        {
+            memoryPressureMonitor?.Dispose();
+            memoryPressureMonitor = null;
+            memoryGuardEnabled = false;
+            if (memoryGuardButton is not null)
+            {
+                memoryGuardButton.Text = "Adaptive memory guard: UNAVAILABLE";
+                memoryGuardButton.BackColor = Color.FromArgb(105, 75, 65);
+            }
+            SetStatus("Windows memory notifications are unavailable: " + ex.Message);
+        }
+    }
+
+    private void HandleMemoryGuardError(string error)
+    {
+        memoryGuardEnabled = false;
+        memoryGuardButton.Text = "Adaptive memory guard: UNAVAILABLE";
+        memoryGuardButton.BackColor = Color.FromArgb(105, 75, 65);
+        SetStatus("Adaptive memory guard stopped: " + error);
+    }
+
+    private void HandleMemoryPressureChanged(bool low, MemoryPressureSnapshot snapshot)
+    {
+        if (!memoryGuardEnabled) return;
+
+        if (low)
+        {
+            string message = $"Windows reports low available physical memory. {snapshot.AvailablePhysicalMb:N0} MB available of {snapshot.TotalPhysicalMb:N0} MB; memory load {snapshot.MemoryLoadPercent}%. Review unused browser tabs or other apps.";
+            SetStatus(message);
+            trayIcon.ShowBalloonTip(5000, "Tiny10Speeder: memory pressure", message, ToolTipIcon.Warning);
+        }
+        else
+        {
+            string message = $"Windows reports that physical memory has recovered. {snapshot.AvailablePhysicalMb:N0} MB available; memory load {snapshot.MemoryLoadPercent}%.";
+            SetStatus(message);
+            trayIcon.ShowBalloonTip(3500, "Tiny10Speeder: memory recovered", message, ToolTipIcon.Info);
+        }
+    }
+
     private void UpdateStartupCommandIfEnabled()
     {
         using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
@@ -523,6 +626,11 @@ internal sealed class MainForm : Form
         startupButton.BackColor = enabled
             ? Color.FromArgb(105, 75, 65)
             : Color.FromArgb(55, 105, 115);
+        if (memoryGuardButton is not null)
+        {
+            memoryGuardButton.Text = memoryGuardEnabled ? "Adaptive memory guard: ON" : "Adaptive memory guard: OFF";
+            memoryGuardButton.BackColor = memoryGuardEnabled ? Color.FromArgb(30, 125, 95) : Color.FromArgb(65, 95, 125);
+        }
         if (autoStreamingButton is not null)
         {
             autoStreamingButton.Text = autoStreamingEnabled
