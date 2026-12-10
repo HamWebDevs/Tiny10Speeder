@@ -19,6 +19,8 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Sets the wireless adapter to maximum performance while plugged in, when the driver exposes the setting.
 - Leaves the battery wireless power policy unchanged.
 - Designed for browser video and cloud gaming workloads such as GeForce NOW.
+- Includes an optional link to the open-source h264ify extension, which can steer YouTube towards H.264 on older graphics hardware.
+- Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
 - Unsupported hidden settings are skipped safely.
 
 ### Practical Windows controls
