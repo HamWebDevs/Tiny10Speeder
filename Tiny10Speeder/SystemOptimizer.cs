@@ -22,7 +22,7 @@ internal sealed class SystemOptimizer
     private const string PersonalizePath = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
     private readonly string dataDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Tiny10Speeder");
     private string BackupPath => Path.Combine(dataDir, "settings-backup.json");
 
@@ -31,6 +31,17 @@ internal sealed class SystemOptimizer
     public SystemOptimizer()
     {
         Directory.CreateDirectory(dataDir);
+
+        // Migrate backups created by earlier elevated builds from ProgramData.
+        string legacyBackup = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Tiny10Speeder", "settings-backup.json");
+        if (!File.Exists(BackupPath) && File.Exists(legacyBackup))
+        {
+            try { File.Copy(legacyBackup, BackupPath, false); }
+            catch { /* If migration is blocked, keep running without changing the old backup. */ }
+        }
+
         if (File.Exists(BackupPath))
         {
             try
