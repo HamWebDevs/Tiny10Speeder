@@ -1,14 +1,27 @@
+using Microsoft.Win32;
 using System.Diagnostics;
+using System.Drawing;
 
 namespace Tiny10Speeder;
 
 internal sealed class MainForm : Form
 {
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string StartupValueName = "Tiny10Speeder";
     private readonly SystemOptimizer optimizer = new();
     private readonly Label statusLabel = new();
+    private readonly NotifyIcon trayIcon;
+    private readonly ContextMenuStrip trayMenu = new();
+    private readonly Button startupButton;
+    private bool allowExit;
+    private readonly bool startHidden;
+    private readonly bool applyStreamingOnStart;
 
-    public MainForm()
+    public MainForm(bool startInBackground = false, bool applyStreamingAtStartup = false)
     {
+        startHidden = startInBackground;
+        applyStreamingOnStart = applyStreamingAtStartup;
+
         Text = "Tiny10Speeder";
         Width = 900;
         Height = 700;
@@ -17,7 +30,87 @@ internal sealed class MainForm : Form
         BackColor = Color.FromArgb(23, 26, 32);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);
+
+        trayMenu.Items.Add("Open Tiny10Speeder", null, (_, _) => ShowMainWindow());
+        trayMenu.Items.Add("Apply Streaming / GeForce NOW mode", null, (_, _) => RunBackgroundAction());
+        trayMenu.Items.Add(new ToolStripSeparator());
+        trayMenu.Items.Add("Exit Tiny10Speeder", null, (_, _) => ExitApplication());
+
+        trayIcon = new NotifyIcon
+        {
+            Text = "Tiny10Speeder",
+            Icon = SystemIcons.Application,
+            ContextMenuStrip = trayMenu,
+            Visible = true
+        };
+        trayIcon.DoubleClick += (_, _) => ShowMainWindow();
+
         BuildUi();
+        RefreshStartupButton();
+        FormClosing += HandleFormClosing;
+        Shown += HandleFirstShow;
+    }
+
+    private void HandleFirstShow(object? sender, EventArgs e)
+    {
+        if (startHidden)
+        {
+            if (applyStreamingOnStart)
+            {
+                try { SetStatus(optimizer.ApplyStreamingProfile()); }
+                catch (Exception ex) { SetStatus("Background startup could not apply the profile: " + ex.Message); }
+            }
+
+            Hide();
+            ShowInTaskbar = false;
+        }
+    }
+
+    private void HandleFormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (!allowExit && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            Hide();
+            ShowInTaskbar = false;
+            trayIcon.ShowBalloonTip(1800, "Tiny10Speeder is still running",
+                "Right-click its tray icon to open it or exit.", ToolTipIcon.Info);
+            return;
+        }
+
+        trayIcon.Visible = false;
+        trayIcon.Dispose();
+        trayMenu.Dispose();
+    }
+
+    private void ShowMainWindow()
+    {
+        Show();
+        ShowInTaskbar = true;
+        WindowState = FormWindowState.Normal;
+        Activate();
+    }
+
+    private void ExitApplication()
+    {
+        allowExit = true;
+        Close();
+    }
+
+    private void RunBackgroundAction()
+    {
+        try
+        {
+            SetStatus(optimizer.ApplyStreamingProfile());
+            trayIcon.ShowBalloonTip(2200, "Tiny10Speeder",
+                "Streaming / GeForce NOW power profile applied.", ToolTipIcon.Info);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Error: " + ex.Message);
+            trayIcon.ShowBalloonTip(3000, "Tiny10Speeder could not apply the profile",
+                ex.Message, ToolTipIcon.Error);
+        }
     }
 
     private void BuildUi()
@@ -55,7 +148,7 @@ internal sealed class MainForm : Form
         {
             Dock = DockStyle.Fill,
             ForeColor = Color.FromArgb(205, 215, 225),
-            Text = "Practical Windows tuning for older PCs. Choose a mode, apply a reversible change, and get back to watching. No background monitor, telemetry dashboard or report exports.",
+            Text = "Practical Windows tuning for older PCs. Tiny10Speeder can sit quietly in the system tray. It does not run a constant monitor or background polling loop.",
             TextAlign = ContentAlignment.MiddleLeft
         };
         intro.Controls.Add(introText);
@@ -96,6 +189,12 @@ internal sealed class MainForm : Form
                 using var manager = new StartupManagerForm();
                 manager.ShowDialog(this);
             }));
+
+        startupButton = MakeButton("Start with Windows (background)", Color.FromArgb(55, 105, 115),
+            ToggleStartup,
+            "Adds or removes only Tiny10Speeder's own current-user startup entry. When enabled, it starts hidden and applies the streaming profile once.");
+
+        actions.Controls.Add(startupButton);
 
         actions.Controls.Add(MakeButton("Optimise system drive", Color.FromArgb(90, 95, 65),
             () =>
@@ -142,10 +241,48 @@ internal sealed class MainForm : Form
             }));
 
         statusLabel.Dock = DockStyle.Fill;
-        statusLabel.Text = "Ready. Choose a tuning mode above.";
+        statusLabel.Text = "Ready. Close the window to minimise Tiny10Speeder to the tray.";
         statusLabel.ForeColor = Color.FromArgb(130, 220, 160);
         statusLabel.TextAlign = ContentAlignment.MiddleLeft;
         root.Controls.Add(statusLabel, 0, 3);
+    }
+
+    private void ToggleStartup()
+    {
+        using RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKeyPath)!;
+        object? existing = key.GetValue(StartupValueName);
+
+        if (existing is not null)
+        {
+            key.DeleteValue(StartupValueName, false);
+            SetStatus("Tiny10Speeder will no longer start automatically with Windows.");
+        }
+        else
+        {
+            string? executable = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
+            {
+                SetStatus("Could not locate the Tiny10Speeder executable. Run the published EXE before enabling startup.");
+                return;
+            }
+
+            key.SetValue(StartupValueName, $"\"{executable}\" --background --apply-streaming", RegistryValueKind.String);
+            SetStatus("Background startup enabled. The streaming profile will be applied once when you sign in.");
+        }
+
+        RefreshStartupButton();
+    }
+
+    private void RefreshStartupButton()
+    {
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, false);
+        bool enabled = key?.GetValue(StartupValueName) is not null;
+        startupButton.Text = enabled
+            ? "Disable background startup"
+            : "Start with Windows (background)";
+        startupButton.BackColor = enabled
+            ? Color.FromArgb(105, 75, 65)
+            : Color.FromArgb(55, 105, 115);
     }
 
     private Button MakeButton(string text, Color color, Action action, string? description = null)
