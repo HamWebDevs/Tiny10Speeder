@@ -4,7 +4,7 @@
 
 Built for Windows 10 x64 and resource-constrained systems. The focus is reversible Windows configuration, especially video playback and cloud gaming workloads.
 
-> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). Version 0.8.0 is an experimental personal-use build; use the restore options and review each change before applying it. Unsupported settings are skipped and original power settings are preserved for restoration.
+> **Project status:** Experimental personal project. The first real-world target is a Samsung NP355V5C (AMD A6-4400M, 8 GB RAM, Tiny10). Version 0.9.0 is an experimental personal-use build; use the restore options and review each change before applying it. Unsupported settings are skipped and original power settings are preserved for restoration.
 
 ## Core tuning features
 
@@ -41,6 +41,12 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 ### Targeted shell recovery
 - Can restart only the Windows Start menu host when it becomes stuck or sluggish. Windows recreates it on next use; Explorer and open File Explorer windows are not terminated.
 - This is a recovery action, not a claim that restarting the shell permanently fixes a slow Start menu. Persistent delay can still come from system-wide CPU contention, storage latency or a damaged Windows image.
+
+### Adaptive memory-pressure guard
+- Uses Windows Memory Manager low/high physical-memory resource notifications. The companion blocks on native notification handles and does not poll memory or enumerate processes.
+- Reports low-memory transitions with current available physical memory and memory-load percentage, then reports recovery when Windows signals the high-memory state.
+- Offers a direct shortcut to Opera's Chromium tab lifecycle page for manual, selective memory relief. It never kills applications, force-closes tabs, trims other processes or changes pagefile settings automatically.
+- The notification watcher is optional, can be switched off, and uses one background wait thread plus native notification handles.
 
 ### Memory and legacy graphics safeguards
 - Adds an administrator-approved recovery action to restore Windows-managed pagefile sizing. It does not force a fixed pagefile size and requires a restart to take effect.
@@ -91,6 +97,7 @@ GitHub Actions reads the version directly from the project file, builds a self-c
 ## Roadmap
 
 - Validate foreground session detection and power-plan restoration on real hardware.
+- Validate native low/high memory notifications on Windows 10 and tune the response based on real workloads.
 - Add capability-aware browser process controls only where they can be proven safe and reversible.
 - Improve shell recovery and responsiveness without disabling Windows search, indexing or shell components.
 - Validate the legacy video compatibility profile and actual hardware decode path on the target laptop.
