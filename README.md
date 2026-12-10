@@ -29,6 +29,7 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
 - Open Windows graphics settings, Game Mode settings and Opera GX system settings.
+- On-demand CPU forensics: a two-second sample showing total CPU, user time, kernel time excluding idle, and top per-process CPU consumers. This helps distinguish a busy application from driver/kernel/system activity without a permanent polling loop.
 - Restore the original power plan and saved visual settings.
 
 ### Lightweight system-tray companion
