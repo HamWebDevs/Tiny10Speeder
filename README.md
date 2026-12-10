@@ -25,6 +25,10 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
 - Unsupported hidden settings are skipped safely.
 
+### Targeted shell recovery
+- Can restart only the Windows Start menu host when it becomes stuck or sluggish. Windows recreates it on next use; Explorer and open File Explorer windows are not terminated.
+- This is a recovery action, not a claim that restarting the shell permanently fixes a slow Start menu. Persistent delay can still come from system-wide CPU contention, storage latency or a damaged Windows image.
+
 ### Memory and legacy graphics safeguards
 - Adds an administrator-approved recovery action to restore Windows-managed pagefile sizing. It does not force a fixed pagefile size and requires a restart to take effect.
 - Keeps Windows memory compression, the pagefile and core memory-management services under Windows control; no registry folklore or blanket service disabling.
