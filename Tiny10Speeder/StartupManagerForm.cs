@@ -177,10 +177,20 @@ internal sealed class StartupManagerForm : Form
         {
             string disabledDir = Path.Combine(Path.GetDirectoryName(backupPath)!, "DisabledStartup");
             Directory.CreateDirectory(disabledDir);
-            string originalPath = command;
-            string backupFile = Path.Combine(disabledDir, Guid.NewGuid().ToString("N") + Path.GetExtension(originalPath));
-            File.Move(originalPath, backupFile);
-            backups.Add(new StartupBackup { Name = name, Source = source, Command = command, BackupFile = backupFile });
+            string backupFile = Path.Combine(disabledDir, Guid.NewGuid().ToString("N") + Path.GetExtension(command));
+            var item = new StartupBackup { Name = name, Source = source, Command = command, BackupFile = backupFile };
+            backups.Add(item);
+            SaveBackups();
+            try
+            {
+                File.Move(command, backupFile);
+            }
+            catch
+            {
+                backups.Remove(item);
+                SaveBackups();
+                throw;
+            }
         }
         else
         {
@@ -190,16 +200,27 @@ internal sealed class StartupManagerForm : Form
             using RegistryKey readKey = Registry.CurrentUser.OpenSubKey(registryPath, false)
                 ?? throw new InvalidOperationException("Could not read the current-user startup key.");
             RegistryValueKind originalKind = readKey.GetValueKind(name);
-            backups.Add(new StartupBackup { Name = name, Source = source, Command = command, RegistryPath = registryPath, RegistryKind = originalKind.ToString() });
+            var item = new StartupBackup
+            {
+                Name = name, Source = source, Command = command,
+                RegistryPath = registryPath, RegistryKind = originalKind.ToString()
+            };
+            backups.Add(item);
             SaveBackups();
-            using RegistryKey key = Registry.CurrentUser.OpenSubKey(registryPath, true)
-                ?? throw new InvalidOperationException("Could not open the current-user startup key for writing.");
-            key.DeleteValue(name, false);
-            RefreshLists();
-            return;
+            try
+            {
+                using RegistryKey key = Registry.CurrentUser.OpenSubKey(registryPath, true)
+                    ?? throw new InvalidOperationException("Could not open the current-user startup key for writing.");
+                key.DeleteValue(name, false);
+            }
+            catch
+            {
+                backups.Remove(item);
+                SaveBackups();
+                throw;
+            }
         }
 
-        SaveBackups();
         RefreshLists();
     }
 
