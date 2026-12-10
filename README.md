@@ -16,8 +16,10 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 
 ### Video playback and cloud-streaming profile
 - Uses Windows multimedia power-plan settings to favour video playback performance and quality.
+- Uses efficient CPU boost preference, low energy preference and an unparked-core preference on AC power, without forcing maximum clocks.
+- Disables PCIe link-state power saving and USB selective suspend on AC power during an active streaming session where exposed by the platform.
 - Sets the wireless adapter to maximum performance while plugged in, when the driver exposes the setting.
-- Leaves the battery wireless power policy unchanged.
+- Leaves battery processor, USB, PCIe and wireless policies unchanged.
 - Designed for browser video and cloud gaming workloads such as GeForce NOW.
 - Includes an optional link to the open-source h264ify extension, which can steer YouTube towards H.264 on older graphics hardware.
 - Opens Opera GX system settings so graphics acceleration can be enabled manually when supported by the installed driver.
@@ -29,14 +31,14 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 - Reduce selected Windows visual effects and transparency, with saved original values.
 - Clean old temporary files while skipping locked files and reparse points.
 - Open Windows graphics settings, Game Mode settings and Opera GX system settings.
-- On-demand CPU forensics: a two-second sample showing total CPU, user time, kernel time excluding idle, and top per-process CPU consumers. This helps distinguish a busy application from driver/kernel/system activity without a permanent polling loop.
+- Event-driven automatic streaming mode: a Windows foreground-window event hook detects when Opera GX or GeForce NOW becomes active, applies a workload-specific power profile, then restores the original power plan when you switch away. No polling loop or process scanning.
 - Restore the original power plan and saved visual settings.
 
 ### Lightweight system-tray companion
 - Can minimise to the Windows notification area and remain available without an open window.
-- Optional current-user startup entry launches it hidden and applies the Streaming / GeForce NOW power profile once at sign-in.
+- Optional current-user startup entry launches it hidden. If automatic streaming mode is enabled, it detects Opera GX / GeForce NOW foreground sessions and switches profiles only while they are active.
 - Tray menu provides quick access to the main window, the streaming profile and Exit.
-- No polling loop, CPU monitor, process monitor, adaptive governor, benchmark suite or diagnostic report exporter. The tray process stays idle until you choose an action.
+- No polling loop, CPU monitor, process monitor, benchmark suite or report exporter. Foreground detection is event-driven and the tray process otherwise stays idle.
 - Runs as the signed-in user by default; administrator approval is requested only by individual operations that need it.
 
 ## Build
@@ -65,6 +67,7 @@ GitHub Actions builds a self-contained Windows x64 executable and packages it as
 
 ## Roadmap
 
+- Validate foreground session detection and power-plan restoration on real hardware.
 - More reversible, workload-specific Windows settings for browsers and video decoding.
 - Better handling of per-app graphics preferences on systems with multiple GPUs.
 - More targeted network-adapter options with clear AC/battery trade-offs.
