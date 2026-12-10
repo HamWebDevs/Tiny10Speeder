@@ -62,6 +62,17 @@ internal sealed class MainForm : Form
 
     private void HandleFirstShow(object? sender, EventArgs e)
     {
+        try
+        {
+            string? recovery = optimizer.RecoverInterruptedAutomaticStreamingSession();
+            if (!string.IsNullOrWhiteSpace(recovery))
+                SetStatus(recovery);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Interrupted streaming-session recovery will retry on the next launch: " + ex.Message);
+        }
+
         if (autoStreamingOnStart)
             SetAutomaticStreaming(true, persist: false);
 
@@ -95,8 +106,12 @@ internal sealed class MainForm : Form
         streamingMonitor = null;
         if (streamingProfileActive)
         {
-            try { optimizer.RestoreOriginalPowerPlanOnly(); }
-            catch { /* Do not block application exit if Windows refuses a plan switch. */ }
+            try
+            {
+                optimizer.RestoreOriginalPowerPlanOnly();
+                optimizer.MarkAutomaticStreamingSession(false);
+            }
+            catch { /* Keep the recovery marker so the next launch can retry safely. */ }
             streamingProfileActive = false;
         }
         trayIcon.Visible = false;
@@ -385,8 +400,15 @@ internal sealed class MainForm : Form
             streamingMonitor = null;
             if (streamingProfileActive)
             {
-                try { SetStatus(optimizer.RestoreOriginalPowerPlanOnly()); }
-                catch (Exception ex) { SetStatus("Could not restore the original power plan: " + ex.Message); }
+                try
+                {
+                    SetStatus(optimizer.RestoreOriginalPowerPlanOnly());
+                    optimizer.MarkAutomaticStreamingSession(false);
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Could not restore the original power plan. Recovery is saved for the next launch: " + ex.Message);
+                }
                 streamingProfileActive = false;
             }
             else
@@ -410,6 +432,9 @@ internal sealed class MainForm : Form
             if (active)
             {
                 SetStatus(optimizer.ApplyStreamingProfile());
+                // Persist only after the profile has been applied. If the process is terminated
+                // after this point, the next launch knows that it must attempt a safe restore.
+                optimizer.MarkAutomaticStreamingSession(true);
                 streamingProfileActive = true;
                 trayIcon.ShowBalloonTip(1600, "Tiny10Speeder",
                     "Streaming performance profile enabled.", ToolTipIcon.Info);
@@ -417,6 +442,7 @@ internal sealed class MainForm : Form
             else
             {
                 SetStatus(optimizer.RestoreOriginalPowerPlanOnly());
+                optimizer.MarkAutomaticStreamingSession(false);
                 streamingProfileActive = false;
                 trayIcon.ShowBalloonTip(1200, "Tiny10Speeder",
                     "Original power plan restored.", ToolTipIcon.Info);
@@ -425,7 +451,22 @@ internal sealed class MainForm : Form
         catch (Exception ex)
         {
             SetStatus("Automatic profile switch failed: " + ex.Message);
-            streamingProfileActive = false;
+            if (active)
+            {
+                // If profile application partially succeeded, attempt a guarded rollback.
+                try
+                {
+                    optimizer.RestoreOriginalPowerPlanOnly();
+                    optimizer.MarkAutomaticStreamingSession(false);
+                }
+                catch { /* Leave any persisted recovery marker intact if rollback also fails. */ }
+                streamingProfileActive = false;
+            }
+            else
+            {
+                // Keep the active flag so a later focus transition can retry restoration.
+                streamingProfileActive = true;
+            }
         }
     }
 
