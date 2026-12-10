@@ -123,8 +123,13 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Open Windows Game Mode settings", Color.FromArgb(65, 75, 90),
             () => OpenSettings("ms-settings:gaming-gamemode")));
 
-        actions.Controls.Add(MakeButton("Open Opera GX system settings", Color.FromArgb(65, 75, 90),
-            OpenOperaSettings));
+        actions.Controls.Add(MakeButton("Opera GX video acceleration settings", Color.FromArgb(65, 75, 90),
+            OpenOperaSettings,
+            "Opens Opera GX settings so you can enable graphics acceleration if the installed AMD driver supports it."));
+
+        actions.Controls.Add(MakeButton("YouTube H.264 helper (optional)", Color.FromArgb(65, 75, 90),
+            () => OpenSettings("https://chromewebstore.google.com/detail/h264ify/aleakchihdccplidncghkekgioiakgal?hl=en-GB"),
+            "Optional extension. Can steer YouTube towards H.264, which this generation of Radeon graphics can decode in hardware when browser and driver support it."));
 
         actions.Controls.Add(MakeButton("Restore saved settings", Color.FromArgb(135, 65, 55),
             () =>
