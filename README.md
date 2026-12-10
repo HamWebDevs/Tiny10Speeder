@@ -37,7 +37,7 @@ Built for Windows 10 x64 and resource-constrained systems. The focus is reversib
 ### Lightweight system-tray companion
 - Can minimise to the Windows notification area and remain available without an open window.
 - Optional current-user startup entry launches it hidden. If automatic streaming mode is enabled, it detects Opera GX / GeForce NOW foreground sessions and switches profiles only while they are active.
-- Tray menu provides quick access to the main window, the streaming profile and Exit.
+- Tray menu provides quick access to the main window, the streaming profile, automatic detection toggle and Exit.
 - No polling loop, CPU monitor, process monitor, benchmark suite or report exporter. Foreground detection is event-driven and the tray process otherwise stays idle.
 - Runs as the signed-in user by default; administrator approval is requested only by individual operations that need it.
 
