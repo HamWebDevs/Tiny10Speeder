@@ -39,6 +39,8 @@ internal sealed class MainForm : Form
 
         trayMenu.Items.Add("Open Tiny10Speeder", null, (_, _) => ShowMainWindow());
         trayMenu.Items.Add("Apply Streaming / GeForce NOW mode", null, (_, _) => RunBackgroundAction());
+        trayMenu.Items.Add("Toggle automatic streaming detection", null,
+            (_, _) => SetAutomaticStreaming(!autoStreamingEnabled, persist: true));
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("Exit Tiny10Speeder", null, (_, _) => ExitApplication());
 
