@@ -1,7 +1,7 @@
 # Tiny10Speeder
 
-**A hardware-aware Windows performance and optimisation engine.**  
-Built for Windows 10 x64, older PCs and resource-constrained systems, with reversible power tuning, live Windows internals, memory-pressure awareness and an adaptive CPU governor.
+**A practical Windows performance-tuning toolkit for older PCs.**  
+Built for Windows 10 x64 and resource-constrained systems, with reversible power tuning and workload-specific settings for video playback and cloud gaming.
 
 [![Build](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/HamWebDevs/Tiny10Speeder/actions/workflows/build.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20x64-0078D4)
@@ -16,21 +16,9 @@ Built for Windows 10 x64, older PCs and resource-constrained systems, with rever
 
 *This is a designed UI concept to communicate the intended experience, not a screenshot captured from a running executable. The live WinForms interface is still evolving.*
 
-## The five engine pillars
+## Core tuning features
 
-### 1. Intelligent Windows governor
-- Hardware-aware profile selection using processor model, logical processor count, RAM, power source and system-drive type.
-- Optional adaptive governor checks system context every 30 seconds.
-- Five-minute stability window prevents profile oscillation; AC/battery transitions can be acted on immediately.
-- User can turn adaptive mode off without changing the currently selected power profile.
-
-### 2. Memory intelligence
-- Reads physical memory totals, available memory and Windows memory-load percentage through `GlobalMemoryStatusEx`.
-- Classifies available-memory pressure as low, moderate, high or critical.
-- Provides practical recommendations rather than running dubious RAM cleaners, flushing standby lists or forcibly trimming every process.
-- Memory pressure is context for decisions, not a reason to kill applications automatically.
-
-### 3. Hardware-aware power engine
+### 1. Hardware-aware power engine
 - Creates a separate Tiny10Speeder power plan and preserves the original active plan.
 - Configures processor minimum/maximum state, energy performance preference (EPP), boost mode and core parking where exposed by CPU/firmware.
 - Balanced, efficiency and maximum-responsiveness profiles.
@@ -61,7 +49,7 @@ Built for Windows 10 x64, older PCs and resource-constrained systems, with rever
 - Clean old temporary files while skipping locked files and reparse points.
 - Restore the original power plan and saved visual settings.
 - Open Windows Startup Apps, Task Manager and Opera GX system settings.
-- Select a running process and request a lower-power execution mode, or restore its normal process power mode.
+- The main interface is a direct tuning control panel. It does not run a background CPU monitor, process monitor, adaptive governor or diagnostic report exporter.
 
 ## Build
 
@@ -95,4 +83,4 @@ Suggested GitHub topics: `windows-optimization`, `windows-10`, `tiny10`, `system
 - Storage maintenance selected by SSD/HDD type and Windows-supported maintenance APIs.
 - Better sensor support for thermal and throttling-aware decisions.
 - Repeatable one-variable performance experiments with rollback on regressions.
-- Optional local AI explanation/planning layer, with explicit approval before any system change.
+- More reversible, workload-specific Windows settings for browsers, video decoding and cloud streaming.
