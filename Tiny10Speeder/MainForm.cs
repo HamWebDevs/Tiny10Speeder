@@ -376,7 +376,7 @@ internal sealed class MainForm : Form
             return;
 
         string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
-            key.SetValue(StartupValueName, $"\"{executable}\" --background{arguments}", RegistryValueKind.String);
+        key.SetValue(StartupValueName, $"\"{executable}\" --background{arguments}", RegistryValueKind.String);
     }
 
     private void ToggleStartup()
