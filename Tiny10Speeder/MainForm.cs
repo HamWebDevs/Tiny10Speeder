@@ -189,13 +189,10 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 115, 85),
             () => SetStatus(optimizer.ApplySmartProfile())));
 
-        actions.Controls.Add(MakeButton("CPU forensics (find the 80%)", Color.FromArgb(115, 75, 125),
-            () =>
-            {
-                using var diagnostics = new CpuDiagnosticsForm();
-                diagnostics.ShowDialog(this);
-            },
-            "Takes a two-second sample of total CPU, user/kernel time and per-process CPU use. No continuous polling."));
+        autoStreamingButton = MakeButton("Automatic streaming detection: OFF", Color.FromArgb(65, 95, 125),
+            () => SetAutomaticStreaming(!autoStreamingEnabled, persist: true),
+            "Event-driven. Automatically applies the streaming profile only while Opera GX or GeForce NOW is the foreground app, then restores your original power plan when you leave.");
+        actions.Controls.Add(autoStreamingButton);
 
         actions.Controls.Add(MakeButton("Balanced CPU profile", Color.FromArgb(45, 105, 80),
             () => SetStatus(optimizer.ApplyCpuProfile(false))));
@@ -218,7 +215,7 @@ internal sealed class MainForm : Form
 
         startupButton = MakeButton("Start with Windows (background)", Color.FromArgb(55, 105, 115),
             ToggleStartup,
-            "Adds or removes only Tiny10Speeder's own current-user startup entry. When enabled, it starts hidden and applies the streaming profile once.");
+            "Adds or removes only Tiny10Speeder's own current-user startup entry. When enabled, it starts hidden in the system tray.");
 
         actions.Controls.Add(startupButton);
 
@@ -394,8 +391,11 @@ internal sealed class MainForm : Form
                 return;
             }
 
-            key.SetValue(StartupValueName, $"\"{executable}\" --background --apply-streaming", RegistryValueKind.String);
-            SetStatus("Background startup enabled. The streaming profile will be applied once when you sign in.");
+            string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
+            key.SetValue(StartupValueName, $"\\"{executable}\\" --background{arguments}", RegistryValueKind.String);
+            SetStatus(autoStreamingEnabled
+                ? "Background startup enabled with automatic streaming detection."
+                : "Background startup enabled. Tiny10Speeder will start quietly in the tray.");
         }
 
         RefreshStartupButton();
