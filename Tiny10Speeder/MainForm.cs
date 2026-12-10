@@ -39,7 +39,7 @@ internal sealed class MainForm : Form
 
         trayMenu.Items.Add("Open Tiny10Speeder", null, (_, _) => ShowMainWindow());
         trayMenu.Items.Add("Apply Streaming / GeForce NOW mode", null, (_, _) => RunBackgroundAction());
-        trayMenu.Items.Add("Toggle automatic streaming detection", null,
+        trayMenu.Items.Add("Toggle automatic Opera / GeForce NOW mode", null,
             (_, _) => SetAutomaticStreaming(!autoStreamingEnabled, persist: true));
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("Exit Tiny10Speeder", null, (_, _) => ExitApplication());
@@ -191,7 +191,7 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Smart tune this PC", Color.FromArgb(30, 115, 85),
             () => SetStatus(optimizer.ApplySmartProfile())));
 
-        autoStreamingButton = MakeButton("Automatic streaming detection: OFF", Color.FromArgb(65, 95, 125),
+        autoStreamingButton = MakeButton("Automatic Opera / GeForce NOW mode: OFF", Color.FromArgb(65, 95, 125),
             () => SetAutomaticStreaming(!autoStreamingEnabled, persist: true),
             "Event-driven. Automatically applies the streaming profile only while Opera GX or GeForce NOW is the foreground app, then restores your original power plan when you leave.");
         actions.Controls.Add(autoStreamingButton);
@@ -304,14 +304,14 @@ internal sealed class MainForm : Form
             try
             {
                 streamingMonitor.Start();
-                SetStatus("Automatic streaming detection is active. No polling loop is running.");
+                SetStatus("Automatic Opera / GeForce NOW mode is active. No polling loop is running.");
             }
             catch (Exception ex)
             {
                 streamingMonitor.Dispose();
                 streamingMonitor = null;
                 autoStreamingEnabled = false;
-                SetStatus("Could not enable automatic streaming detection: " + ex.Message);
+                SetStatus("Could not enable automatic Opera / GeForce NOW mode: " + ex.Message);
             }
         }
         else
@@ -327,7 +327,7 @@ internal sealed class MainForm : Form
             }
             else
             {
-                SetStatus("Automatic streaming detection disabled.");
+                SetStatus("Automatic Opera / GeForce NOW mode disabled.");
             }
         }
 
@@ -401,7 +401,7 @@ internal sealed class MainForm : Form
             string arguments = autoStreamingEnabled ? " --auto-streaming" : "";
             key.SetValue(StartupValueName, $"\"{executable}\" --background{arguments}", RegistryValueKind.String);
             SetStatus(autoStreamingEnabled
-                ? "Background startup enabled with automatic streaming detection."
+                ? "Background startup enabled with automatic Opera / GeForce NOW mode."
                 : "Background startup enabled. Tiny10Speeder will start quietly in the tray.");
         }
 
@@ -421,8 +421,8 @@ internal sealed class MainForm : Form
         if (autoStreamingButton is not null)
         {
             autoStreamingButton.Text = autoStreamingEnabled
-                ? "Automatic streaming detection: ON"
-                : "Automatic streaming detection: OFF";
+                ? "Automatic Opera / GeForce NOW mode: ON"
+                : "Automatic Opera / GeForce NOW mode: OFF";
             autoStreamingButton.BackColor = autoStreamingEnabled
                 ? Color.FromArgb(30, 125, 95)
                 : Color.FromArgb(65, 95, 125);
