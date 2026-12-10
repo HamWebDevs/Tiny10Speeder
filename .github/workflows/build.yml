@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: "Release tag to publish, for example v0.7.0"
+        description: "Release tag to publish, for example v0.8.0"
         required: true
-        default: "v0.7.0"
+        default: "v0.8.0"
         type: string
 
 concurrency:
@@ -26,32 +26,62 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve project version
+        id: meta
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content ".\Tiny10Speeder\Tiny10Speeder.csproj"
+          $version = [string]$project.Project.PropertyGroup.Version
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "The project file does not define a Version."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Resolved Tiny10Speeder version: $version"
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+
       - name: Restore
         run: dotnet restore .\Tiny10Speeder\Tiny10Speeder.csproj
+
       - name: Build
         run: dotnet build .\Tiny10Speeder\Tiny10Speeder.csproj -c Release --no-restore
+
       - name: Publish self-contained single-file executable
         run: dotnet publish .\Tiny10Speeder\Tiny10Speeder.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+
       - name: Package versioned release files
+        id: package
         shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
         run: |
           $publish = ".\Tiny10Speeder\bin\Release\net8.0-windows\win-x64\publish"
-          Compress-Archive -Path "$publish\*" -DestinationPath ".\Tiny10Speeder-v0.7.0-win-x64.zip" -Force
-          Copy-Item "$publish\Tiny10Speeder.exe" ".\Tiny10Speeder-v0.7.0-win-x64.exe" -Force
+          $exe = "Tiny10Speeder-v$env:APP_VERSION-win-x64.exe"
+          $zip = "Tiny10Speeder-v$env:APP_VERSION-win-x64.zip"
+          if (-not (Test-Path "$publish\Tiny10Speeder.exe")) {
+            throw "Published executable was not found."
+          }
+          Compress-Archive -Path "$publish\*" -DestinationPath $zip -Force
+          Copy-Item "$publish\Tiny10Speeder.exe" $exe -Force
+          "exe=$exe" >> $env:GITHUB_OUTPUT
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+
       - name: Upload portable ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: Tiny10Speeder-v0.7.0-win-x64
-          path: Tiny10Speeder-v0.7.0-win-x64.zip
+          name: Tiny10Speeder-v${{ steps.meta.outputs.version }}-win-x64
+          path: ${{ steps.package.outputs.zip }}
+
       - name: Upload standalone EXE
         uses: actions/upload-artifact@v4
         with:
-          name: Tiny10Speeder-v0.7.0-EXE
-          path: Tiny10Speeder-v0.7.0-win-x64.exe
+          name: Tiny10Speeder-v${{ steps.meta.outputs.version }}-EXE
+          path: ${{ steps.package.outputs.exe }}
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_version != '')
         uses: softprops/action-gh-release@v2
@@ -61,5 +91,5 @@ jobs:
           name: Tiny10Speeder ${{ inputs.release_version || github.ref_name }}
           generate_release_notes: true
           files: |
-            Tiny10Speeder-v0.7.0-win-x64.exe
-            Tiny10Speeder-v0.7.0-win-x64.zip
+            ${{ steps.package.outputs.exe }}
+            ${{ steps.package.outputs.zip }}
