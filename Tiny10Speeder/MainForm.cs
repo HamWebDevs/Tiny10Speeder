@@ -12,6 +12,7 @@ internal sealed class MainForm : Form
     private readonly Label statusLabel = new();
     private readonly NotifyIcon trayIcon;
     private readonly ContextMenuStrip trayMenu = new();
+    private readonly ToolTip toolTip = new();
     private Button startupButton = null!;
     private bool allowExit;
     private readonly bool startHidden;
@@ -101,6 +102,7 @@ internal sealed class MainForm : Form
         trayIcon.Visible = false;
         trayIcon.Dispose();
         trayMenu.Dispose();
+        toolTip.Dispose();
     }
 
     private void ShowMainWindow()
@@ -280,6 +282,10 @@ internal sealed class MainForm : Form
         actions.Controls.Add(MakeButton("Opera GX background apps", Color.FromArgb(65, 95, 105),
             () => OpenOperaPage("opera://settings/system"),
             "Review background-app behaviour after closing Opera. This does not disable background tabs while the browser is open."));
+
+        actions.Controls.Add(MakeButton("Inspect Chromium tab lifecycle", Color.FromArgb(65, 95, 105),
+            () => OpenOperaPage("opera://discards"),
+            "Opens Chromium's tab lifecycle page. Inspect tab visibility, last activity, freezing and discard eligibility. Use its per-tab controls selectively; do not discard a tab with an upload, call, active media session or unsaved work."));
 
         actions.Controls.Add(MakeButton("Opera GX video acceleration settings", Color.FromArgb(65, 75, 90),
             OpenOperaSettings,
@@ -497,7 +503,7 @@ internal sealed class MainForm : Form
             Cursor = Cursors.Hand
         };
         if (!string.IsNullOrWhiteSpace(description))
-            new ToolTip().SetToolTip(button, description);
+            toolTip.SetToolTip(button, description);
         button.FlatAppearance.BorderSize = 0;
         button.Click += (_, _) =>
         {
